@@ -477,7 +477,48 @@ const [charactersError, setCharactersError] = useState('')
               </div>
             </>
           )}
+{activePage === 'Characters' && (
+  <>
+    <div className="page-heading">
+      <div className="eyebrow">BUILD YOUR CINEMATIC WORLD</div>
+      <h1>Characters</h1>
+      <p>Meet the heroes, villains and personalities in your stories.</p>
+    </div>
 
+    {characters.length === 0 ? (
+      <div className="empty-state">
+        <Users size={35} />
+        <h3>Your characters will live here.</h3>
+        <p>Generate a screenplay first, then build your characters.</p>
+        <button
+          className="secondary-button"
+          onClick={() => setActivePage('Story Studio')}
+        >
+          Go to Story Studio
+        </button>
+      </div>
+    ) : (
+      <div className="project-grid">
+        {characters.map((character, index) => (
+          <div className="project-card" key={`${character.name}-${index}`}>
+            <div className="project-thumbnail">
+              <Users size={35} />
+            </div>
+            <h3>{character.name}</h3>
+            <span>{character.role} · {character.age}</span>
+            <p><strong>Personality:</strong> {character.personality}</p>
+            <p><strong>Motivation:</strong> {character.motivation}</p>
+            <p><strong>Background:</strong> {character.background}</p>
+            <p><strong>Appearance:</strong> {character.appearance}</p>
+            <p><strong>Hair:</strong> {character.hair}</p>
+            <p><strong>Wardrobe:</strong> {character.wardrobe}</p>
+            <p><strong>Visual identity:</strong> {character.visual_identity}</p>
+          </div>
+        ))}
+      </div>
+    )}
+  </>
+)}
           {activePage === 'Settings' && (
             <>
               <div className="page-heading">
