@@ -1,0 +1,339 @@
+
+import { useState } from 'react'
+import {
+  Film, Clapperboard, LayoutDashboard, FolderOpen,
+  Users, Settings, Plus, Sparkles, Play,
+  Clock, WandSparkles, Menu, X, Video
+} from 'lucide-react'
+
+export default function App() {
+  const [activePage, setActivePage] = useState('Dashboard')
+  const [story, setStory] = useState('')
+  const [projectName, setProjectName] = useState('')
+  const [projects, setProjects] = useState([])
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const navigation = [
+    { name: 'Dashboard', icon: LayoutDashboard },
+    { name: 'My Projects', icon: FolderOpen },
+    { name: 'Story Studio', icon: Clapperboard },
+    { name: 'Characters', icon: Users },
+    { name: 'Settings', icon: Settings }
+  ]
+
+  function createProject() {
+    if (!projectName.trim()) return
+
+    setProjects([
+      ...projects,
+      {
+        id: Date.now(),
+        name: projectName.trim(),
+        story: '',
+        status: 'Planning'
+      }
+    ])
+
+    setProjectName('')
+    setActivePage('My Projects')
+  }
+
+  function saveStory() {
+    if (!story.trim()) return
+    setProjects([
+      ...projects,
+      {
+        id: Date.now(),
+        name: 'Untitled Cinema Story',
+        story: story.trim(),
+        status: 'Story saved'
+      }
+    ])
+    setStory('')
+    setActivePage('My Projects')
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+        <div className="brand">
+          <div className="brand-icon">
+            <Film size={25} />
+          </div>
+          <div>
+            <h2>DAMMY VIBES</h2>
+            <span>CINEMA AI</span>
+          </div>
+          <button className="close-menu" onClick={() => setMenuOpen(false)}>
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="workspace-label">WORKSPACE</div>
+
+        <nav>
+          {navigation.map(item => {
+            const Icon = item.icon
+            return (
+              <button
+                key={item.name}
+                className={`nav-item ${activePage === item.name ? 'active' : ''}`}
+                onClick={() => {
+                  setActivePage(item.name)
+                  setMenuOpen(false)
+                }}
+              >
+                <Icon size={19} />
+                <span>{item.name}</span>
+              </button>
+            )
+          })}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="cinema-promo">
+            <Sparkles size={22} />
+            <h3>Your story deserves a cinema.</h3>
+            <p>Turn your imagination into unforgettable films.</p>
+          </div>
+          <div className="sidebar-footer">
+            <div className="profile-avatar">DV</div>
+            <div>
+              <strong>Studio Creator</strong>
+              <span>Personal Workspace</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {menuOpen && (
+        <div className="mobile-overlay" onClick={() => setMenuOpen(false)} />
+      )}
+
+      <main className="main-area">
+        <header className="topbar">
+          <button className="menu-button" onClick={() => setMenuOpen(true)}>
+            <Menu size={22} />
+          </button>
+          <div className="breadcrumb">
+            <span>DAMMY VIBES CINEMA AI</span>
+            <span className="breadcrumb-separator">/</span>
+            <strong>{activePage}</strong>
+          </div>
+          <div className="topbar-right">
+            <span className="status-dot"></span>
+            <span>STUDIO READY</span>
+          </div>
+        </header>
+
+        <div className="content">
+          {activePage === 'Dashboard' && (
+            <>
+              <section className="welcome-section">
+                <div>
+                  <div className="eyebrow">
+                    <Sparkles size={15} /> YOUR PERSONAL FILM STUDIO
+                  </div>
+                  <h1>Welcome to your <span>cinema.</span></h1>
+                  <p>Your imagination. Your story. Your cinema.</p>
+                </div>
+                <div className="welcome-art">
+                  <Clapperboard size={66} strokeWidth={1.1} />
+                </div>
+              </section>
+
+              <section className="hero-card">
+                <div className="hero-content">
+                  <div className="hero-tag">
+                    <WandSparkles size={15} /> AI FILM CREATION
+                  </div>
+                  <h2>Every great film<br />starts with an idea.</h2>
+                  <p>Bring your imagination to life. Start with a story and build your own cinematic world.</p>
+                  <button className="primary-button" onClick={() => setActivePage('Story Studio')}>
+                    <Plus size={18} /> Create a new film
+                  </button>
+                </div>
+                <div className="hero-visual">
+                  <div className="film-circle">
+                    <Film size={80} strokeWidth={1} />
+                  </div>
+                  <div className="visual-caption">YOUR NEXT MASTERPIECE</div>
+                </div>
+              </section>
+
+              <section className="stats-grid">
+                <div className="stat-card">
+                  <FolderOpen size={21} />
+                  <span>MY PROJECTS</span>
+                  <strong>{projects.length}</strong>
+                </div>
+                <div className="stat-card">
+                  <Video size={21} />
+                  <span>FILMS IN PROGRESS</span>
+                  <strong>{projects.length}</strong>
+                </div>
+                <div className="stat-card">
+                  <Clock size={21} />
+                  <span>STUDIO STATUS</span>
+                  <strong className="stat-status">Ready</strong>
+                </div>
+              </section>
+
+              <section className="section-heading">
+                <div>
+                  <h2>Recent projects</h2>
+                  <p>Your latest cinematic creations.</p>
+                </div>
+                <button className="text-button" onClick={() => setActivePage('My Projects')}>
+                  View all →
+                </button>
+              </section>
+
+              {projects.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-icon"><Film size={30} /></div>
+                  <h3>Your cinema journey starts here.</h3>
+                  <p>You haven't created a film project yet.</p>
+                  <button className="secondary-button" onClick={() => setActivePage('Story Studio')}>
+                    Create your first story
+                  </button>
+                </div>
+              ) : (
+                <div className="project-grid">
+                  {projects.slice(-3).reverse().map(project => (
+                    <div className="project-card" key={project.id}>
+                      <div className="project-thumbnail"><Film size={35} /></div>
+                      <h3>{project.name}</h3>
+                      <span>{project.status}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {activePage === 'My Projects' && (
+            <>
+              <div className="page-heading">
+                <div className="eyebrow">YOUR CREATIVE LIBRARY</div>
+                <h1>My Projects</h1>
+                <p>All your film ideas and productions in one place.</p>
+              </div>
+
+              <div className="create-project-box">
+                <h2><Plus size={20} /> Start a new project</h2>
+                <input
+                  value={projectName}
+                  onChange={e => setProjectName(e.target.value)}
+                  placeholder="Enter your film title..."
+                />
+                <button className="primary-button" onClick={createProject}>
+                  Create project
+                </button>
+              </div>
+
+              {projects.length === 0 ? (
+                <div className="empty-state">
+                  <Film size={35} />
+                  <h3>No projects yet</h3>
+                  <p>Your created film projects will appear here.</p>
+                </div>
+              ) : (
+                <div className="project-grid">
+                  {projects.map(project => (
+                    <div className="project-card" key={project.id}>
+                      <div className="project-thumbnail"><Film size={35} /></div>
+                      <h3>{project.name}</h3>
+                      <span>{project.status}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {activePage === 'Story Studio' && (
+            <>
+              <div className="page-heading">
+                <div className="eyebrow">THE BEGINNING OF YOUR FILM</div>
+                <h1>Story Studio</h1>
+                <p>Every masterpiece begins with a story. Tell us yours.</p>
+              </div>
+
+              <div className="story-box">
+                <div className="story-box-heading">
+                  <div className="story-icon"><Clapperboard size={24} /></div>
+                  <div>
+                    <h2>Create your film story</h2>
+                    <p>Describe the movie you want to create.</p>
+                  </div>
+                </div>
+
+                <label>YOUR FILM TITLE</label>
+                <input
+                  value={projectName}
+                  onChange={e => setProjectName(e.target.value)}
+                  placeholder="Give your film a name..."
+                />
+
+                <label>YOUR STORY IDEA</label>
+                <textarea
+                  value={story}
+                  onChange={e => setStory(e.target.value)}
+                  placeholder="Describe your story. Who are the characters? Where does it happen? What is the conflict? How should it end?"
+                  rows={9}
+                />
+
+                <div className="story-footer">
+                  <span>{story.length} characters</span>
+                  <button className="primary-button" onClick={saveStory}>
+                    <Sparkles size={17} /> Save my story
+                  </button>
+                </div>
+              </div>
+              <div className="notice">
+                <Sparkles size={18} />
+                <p><strong>Coming next:</strong> AI screenplay writing, character creation, scene planning and cinematic video generation.</p>
+              </div>
+            </>
+          )}
+
+          {activePage === 'Characters' && (
+            <>
+              <div className="page-heading">
+                <div className="eyebrow">BUILD YOUR CINEMATIC WORLD</div>
+                <h1>Characters</h1>
+                <p>Meet the heroes, villains and personalities in your stories.</p>
+              </div>
+              <div className="empty-state">
+                <Users size={35} />
+                <h3>Your characters will live here.</h3>
+                <p>Character creation and visual design are planned for the next development stage.</p>
+              </div>
+            </>
+          )}
+
+          {activePage === 'Settings' && (
+            <>
+              <div className="page-heading">
+                <div className="eyebrow">STUDIO PREFERENCES</div>
+                <h1>Settings</h1>
+                <p>Manage your cinema workspace.</p>
+              </div>
+              <div className="settings-card">
+                <h3>DAMMY VIBES CINEMA AI</h3>
+                <p>Your Imagination. Your Story. Your Cinema.</p>
+                <span className="settings-version">Development version 1.0.0</span>
+              </div>
+            </>
+          )}
+
+          <footer className="main-footer">
+            <span>DAMMY VIBES CINEMA AI</span>
+            <span>YOUR IMAGINATION. YOUR STORY. YOUR CINEMA.</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+  )
+}
