@@ -464,21 +464,6 @@ const [charactersError, setCharactersError] = useState('')
             )}
 
           {activePage === 'Characters' && (
-            <>
-              <div className="page-heading">
-                <div className="eyebrow">BUILD YOUR CINEMATIC WORLD</div>
-                <h1>Characters</h1>
-                <p>Meet the heroes, villains and personalities in your stories.</p>
-              </div>
-              <div className="empty-state">
-                <Users size={35} />
-                <h3>Your characters will live here.</h3>
-                <p>Character creation and visual design are planned for the next development stage.</p>
-              </div>
-            </>
-          )}
-
-          {activePage === 'Characters' && (
   <>
     <div className="page-heading">
       <div className="eyebrow">BUILD YOUR CINEMATIC WORLD</div>
