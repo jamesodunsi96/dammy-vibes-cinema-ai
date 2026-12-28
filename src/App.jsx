@@ -503,7 +503,13 @@ const [imageLoading, setImageLoading] = useState({})
       <h1>Characters</h1>
       <p>Meet the heroes, villains and personalities in your stories.</p>
     </div>
+    {charactersError && (
+      <div className="notice" role="alert">
+        <p>{charactersError}</p>
+      </div>
+    )}
 
+    {characters.length === 0 ? (
     {characters.length === 0 ? (
       <div className="empty-state">
         <Users size={35} />
