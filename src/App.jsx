@@ -21,6 +21,8 @@ export default function App() {
   const [characters, setCharacters] = useState([])
 const [charactersLoading, setCharactersLoading] = useState(false)
 const [charactersError, setCharactersError] = useState('')
+  const [characterImages, setCharacterImages] = useState({})
+const [imageLoading, setImageLoading] = useState({})
   const navigation = [
     { name: 'Dashboard', icon: LayoutDashboard },
     { name: 'My Projects', icon: FolderOpen },
