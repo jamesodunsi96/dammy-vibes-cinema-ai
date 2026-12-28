@@ -316,7 +316,41 @@ const [imageLoading, setImageLoading] = useState({})
                 <div className="project-grid">
                   {projects.slice(-3).reverse().map(project => (
                     <div className="project-card" key={project.id}>
-                      <div className="project-thumbnail"><Film size={35} /></div>
+                     <div
+  className="project-thumbnail"
+  style={{
+    height: "260px",
+    overflow: "hidden",
+    background: "#101a2d"
+  }}
+>
+  {characterImages[`${character.name}-${index}`] ? (
+    <img
+      src={characterImages[`${character.name}-${index}`]}
+      alt={character.name}
+      style={{
+        width: "100%",
+        height: "100%",
+        objectFit: "cover"
+      }}
+    />
+  ) : (
+    <Users size={45} />
+  )}
+</div>
+
+<button
+  className="primary-button"
+  onClick={() => generateCharacterImage(character, index)}
+  disabled={!!imageLoading[`${character.name}-${index}`]}
+>
+  <Sparkles size={17} />
+  {imageLoading[`${character.name}-${index}`]
+    ? "Generating image..."
+    : characterImages[`${character.name}-${index}`]
+      ? "Regenerate portrait"
+      : "Generate character portrait"}
+</button>
                       <h3>{project.name}</h3>
                       <span>{project.status}</span>
                     </div>
