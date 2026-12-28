@@ -397,8 +397,9 @@ export default function App() {
                 <p>
                   <strong>Current stage:</strong> The backend validates your idea and prepares professional screenplay instructions. Actual AI screenplay generation and cinematic video generation will be connected in later stages.
                 </p>
-              </div>
+                            </div>
 
+            )}
 
           {activePage === 'Characters' && (
             <>
