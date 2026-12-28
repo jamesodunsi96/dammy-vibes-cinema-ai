@@ -510,7 +510,6 @@ const [imageLoading, setImageLoading] = useState({})
     )}
 
     {characters.length === 0 ? (
-    {characters.length === 0 ? (
       <div className="empty-state">
         <Users size={35} />
         <h3>Your characters will live here.</h3>
