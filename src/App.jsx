@@ -135,7 +135,38 @@ const [imageLoading, setImageLoading] = useState({})
       setCharactersLoading(false)
     }
   }
+  async function generateCharacterImage(character, index) {
+    const imageKey = `${character.name}-${index}`
 
+    setImageLoading(current => ({ ...current, [imageKey]: true }))
+    setCharactersError('')
+
+    try {
+      const response = await fetch(
+        'https://dammy-vibes-cinema-api.onrender.com/api/cinema/character-image',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ character })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok || !data.ok || !data.imageDataUrl) {
+        throw new Error(data.error || 'Character image generation failed.')
+      }
+
+      setCharacterImages(current => ({
+        ...current,
+        [imageKey]: data.imageDataUrl
+      }))
+    } catch (error) {
+      setCharactersError(error.message || 'Could not generate character image.')
+    } finally {
+      setImageLoading(current => ({ ...current, [imageKey]: false }))
+    }
+  }
   return (
     <div className="app-shell">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
