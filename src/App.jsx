@@ -320,6 +320,27 @@ export default function App() {
                   placeholder="Give your film a name..."
                 />
 
+                <label>GENRE</label>
+                <select value={genre} onChange={e => setGenre(e.target.value)}>
+                  {['Action', 'Drama', 'Comedy', 'Romance', 'Thriller', 'Horror', 'Science Fiction', 'Fantasy', 'Adventure', 'Crime', 'Historical', 'Documentary'].map(option => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+
+                <label>FILM DURATION</label>
+                <select value={filmLength} onChange={e => setFilmLength(e.target.value)}>
+                  {['5 minutes', '10 minutes', '15 minutes', '30 minutes', '60 minutes'].map(option => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+
+                <label>STORY TONE</label>
+                <select value={tone} onChange={e => setTone(e.target.value)}>
+                  {['Realistic', 'Emotional', 'Cinematic', 'Dark', 'Inspirational', 'Suspenseful', 'Epic'].map(option => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+
                 <label>YOUR STORY IDEA</label>
                 <textarea
                   value={story}
