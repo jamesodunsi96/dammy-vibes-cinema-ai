@@ -18,6 +18,9 @@ export default function App() {
   const [generating, setGenerating] = useState(false)
   const [apiError, setApiError] = useState('')
   const [promptResult, setPromptResult] = useState('')
+  const [characters, setCharacters] = useState([])
+const [charactersLoading, setCharactersLoading] = useState(false)
+const [charactersError, setCharactersError] = useState('')
   const navigation = [
     { name: 'Dashboard', icon: LayoutDashboard },
     { name: 'My Projects', icon: FolderOpen },
