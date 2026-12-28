@@ -12,7 +12,12 @@ export default function App() {
   const [projectName, setProjectName] = useState('')
   const [projects, setProjects] = useState([])
   const [menuOpen, setMenuOpen] = useState(false)
-
+  const [genre, setGenre] = useState('Drama')
+  const [filmLength, setFilmLength] = useState('10 minutes')
+  const [tone, setTone] = useState('Cinematic')
+  const [generating, setGenerating] = useState(false)
+  const [apiError, setApiError] = useState('')
+  const [promptResult, setPromptResult] = useState('')
   const navigation = [
     { name: 'Dashboard', icon: LayoutDashboard },
     { name: 'My Projects', icon: FolderOpen },
