@@ -77,7 +77,7 @@ export default function App() {
         )
       }
 
-      setPromptResult(data.prompt || '')
+      setPromptResult(data.screenplay || '')
       setProjects(current => [
         ...current,
         {
