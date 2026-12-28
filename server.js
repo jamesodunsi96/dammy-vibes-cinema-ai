@@ -16,6 +16,13 @@ const __dirname = path.dirname(__filename);
 const PORT = process.env.PORT || 3000;
 const DIST_DIR = path.join(__dirname, "dist");
 
+const GROQ_MODEL = "openai/gpt-oss-120b";
+const GROQ_URL =
+  "https://api.groq.com/openai/v1/chat/completions";
+
+const WEBSITE_ORIGIN =
+  "https://dammy-vibes-cinema-ai.onrender.com";
+
 const MIME_TYPES = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -55,14 +62,116 @@ async function readBody(req) {
   return JSON.parse(body || "{}");
 }
 
+async function generateWithGroq(prompt) {
+  const apiKey = process.env.GROQ_API_KEY;
+
+  if (!apiKey) {
+    const error = new Error(
+      "Cinema AI is not configured. Please add GROQ_API_KEY to Render."
+    );
+    error.status = 503;
+    throw error;
+  }
+
+  const response = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [
+        {
+          role: "system",
+          content: `You are the professional screenplay department of DAMMY VIBES CINEMA AI.
+
+Your job is to transform story ideas into original, professional, cinematic screenplays.
+
+Write with the quality and discipline expected of a professional film production.
+
+Include:
+1. An engaging film title and logline.
+2. A compelling synopsis.
+3. Detailed character profiles and motivations.
+4. Clear scene headings and locations.
+5. Visual storytelling and natural dialogue.
+6. Cinematic camera directions and shot suggestions.
+7. Lighting, atmosphere and sound direction.
+8. Emotional development and believable character decisions.
+9. A satisfying and memorable ending.
+10. A production breakdown for the requested film duration.
+
+Respect the requested genre, tone and duration.
+
+Make scenes detailed enough to guide future video production.
+
+Do not claim that video footage has already been generated.
+
+Write original stories. Avoid copying existing films.`,
+        },
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      temperature: 0.7,
+      max_completion_tokens: 8192,
+    }),
+    signal: AbortSignal.timeout(120000),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    console.error(
+      "Groq error:",
+      response.status,
+      data?.error?.message || "Unknown error"
+    );
+
+    const error = new Error(
+      response.status === 429
+        ? "The free AI usage limit may have been reached. Please wait and try again."
+        : response.status === 401
+        ? "Groq rejected the API key. Please check the Render environment variable."
+        : "The AI provider could not complete the screenplay request."
+    );
+
+    error.status = response.status === 429 ? 429 : 502;
+    throw error;
+  }
+
+  const screenplay =
+    data?.choices?.[0]?.message?.content;
+
+  if (!screenplay || typeof screenplay !== "string") {
+    const error = new Error(
+      "The AI model returned an empty screenplay."
+    );
+    error.status = 502;
+    throw error;
+  }
+
+  return {
+    screenplay,
+    usage: data.usage || null,
+  };
+}
+
 async function handleAPI(req, res, url) {
-  if (req.method === "GET" && url.pathname === "/api/cinema/health") {
+  if (
+    req.method === "GET" &&
+    url.pathname === "/api/cinema/health"
+  ) {
     return sendJSON(res, 200, {
       ok: true,
       service: "DAMMY VIBES CINEMA AI",
       engine: "DV_CINEMA_ENGINE",
       status: "online",
+      aiModelConfigured: Boolean(process.env.GROQ_API_KEY),
       aiModelConnected: false,
+      model: GROQ_MODEL,
     });
   }
 
@@ -82,20 +191,29 @@ async function handleAPI(req, res, url) {
       }
 
       const prompt = buildCinemaBrainPrompt(input);
+      const result = await generateWithGroq(prompt);
 
       return sendJSON(res, 200, {
         ok: true,
         engine: "DV_CINEMA_ENGINE",
-        status: "prompt_prepared",
-        aiModelConnected: false,
-        prompt,
+        status: "screenplay_generated",
+        aiModelConnected: true,
+        model: GROQ_MODEL,
+        screenplay: result.screenplay,
+        usage: result.usage,
         message:
-          "Your screenplay instructions are ready. Connect an AI model to generate the actual screenplay.",
+          "Your screenplay has been generated successfully.",
       });
     } catch (error) {
-      return sendJSON(res, 400, {
+      console.error("Screenplay generation error:", error);
+
+      return sendJSON(res, error.status || 400, {
         ok: false,
-        error: error.message,
+        error:
+          error.name === "TimeoutError" ||
+          error.name === "AbortError"
+            ? "The AI request took too long. Please try again."
+            : error.message || "Screenplay generation failed.",
       });
     }
   }
@@ -106,7 +224,9 @@ async function handleAPI(req, res, url) {
   ) {
     try {
       const input = await readBody(req);
-      const plan = createCinemaProductionPlan(input.screenplay);
+      const plan = createCinemaProductionPlan(
+        input.screenplay
+      );
 
       return sendJSON(res, 200, {
         ok: true,
@@ -155,7 +275,10 @@ function serveWebsite(req, res, url) {
     });
   }
 
-  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+  if (
+    !fs.existsSync(filePath) ||
+    !fs.statSync(filePath).isFile()
+  ) {
     const indexPath = path.join(DIST_DIR, "index.html");
 
     if (!fs.existsSync(indexPath)) {
@@ -175,20 +298,29 @@ function serveWebsite(req, res, url) {
       MIME_TYPES[extension] || "application/octet-stream",
   });
 
+  if (req.method === "HEAD") {
+    return res.end();
+  }
+
   fs.createReadStream(filePath).pipe(res);
 }
-
-
-const WEBSITE_ORIGIN =
-  "https://dammy-vibes-cinema-ai.onrender.com";
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
 
   if (origin === WEBSITE_ORIGIN) {
-    res.setHeader("Access-Control-Allow-Origin", WEBSITE_ORIGIN);
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader(
+      "Access-Control-Allow-Origin",
+      WEBSITE_ORIGIN
+    );
+    res.setHeader(
+      "Access-Control-Allow-Methods",
+      "GET, POST, OPTIONS"
+    );
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type"
+    );
   }
 
   res.setHeader("Vary", "Origin");
@@ -199,7 +331,6 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-
     const url = new URL(
       req.url,
       `http://${req.headers.host || "localhost"}`
