@@ -43,20 +43,59 @@ export default function App() {
     setActivePage('My Projects')
   }
 
-  function saveStory() {
-    if (!story.trim()) return
-    setProjects([
-      ...projects,
-      {
-        id: Date.now(),
-        name: 'Untitled Cinema Story',
-        story: story.trim(),
-        status: 'Story saved'
+  
+  async function generateScreenplay() {
+    if (story.trim().length < 20) {
+      setApiError('Please write at least 20 characters for your story idea.')
+      return
+    }
+
+    setGenerating(true)
+    setApiError('')
+    setPromptResult('')
+
+    try {
+      const response = await fetch(
+        'https://dammy-vibes-cinema-api.onrender.com/api/cinema/screenplay',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            idea: story.trim(),
+            genre,
+            length: filmLength,
+            tone
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok || !data.ok) {
+        throw new Error(
+          data.errors?.join(' ') || data.error || 'Could not prepare your screenplay.'
+        )
       }
-    ])
-    setStory('')
-    setActivePage('My Projects')
+
+      setPromptResult(data.prompt || '')
+      setProjects(current => [
+        ...current,
+        {
+          id: Date.now(),
+          name: projectName.trim() || 'Untitled Cinema Story',
+          story: story.trim(),
+          status: 'Screenplay prompt prepared'
+        }
+      ])
+    } catch (error) {
+      setApiError(
+        error.message || 'Connection failed. Please try again when the backend is available.'
+      )
+    } finally {
+      setGenerating(false)
+    }
   }
+
 
   return (
     <div className="app-shell">
