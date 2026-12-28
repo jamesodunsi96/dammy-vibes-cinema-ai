@@ -159,6 +159,93 @@ Write original stories. Avoid copying existing films.`,
   };
 }
 
+async function generateCharactersWithGroq(screenplay) {
+  const apiKey = process.env.GROQ_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("Cinema AI is not configured.");
+  }
+
+  const response = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [
+        {
+          role: "system",
+          content: `You are the Character Development Department of DAMMY VIBES CINEMA AI.
+
+Analyze the screenplay and extract every important character.
+
+Return ONLY valid JSON in this exact structure:
+{
+  "characters": [
+    {
+      "name": "Character name",
+      "age": "Age or approximate age",
+      "role": "Role in the film",
+      "personality": "Personality description",
+      "motivation": "Main motivation",
+      "background": "Short background",
+      "appearance": "Detailed physical appearance",
+      "hair": "Hair style and color",
+      "wardrobe": "Clothing style",
+      "visual_identity": "Distinctive features that must remain consistent in every scene"
+    }
+  ]
+}
+
+Do not invent unnecessary characters.
+Preserve details established in the screenplay.
+If a detail is unknown, use "Not specified".
+Keep each character visually distinctive.`,
+        },
+        {
+          role: "user",
+          content: screenplay,
+        },
+      ],
+      temperature: 0.3,
+      max_completion_tokens: 5000,
+    }),
+    signal: AbortSignal.timeout(120000),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(
+      data?.error?.message || "Character generation failed."
+    );
+    error.status = response.status === 429 ? 429 : 502;
+    throw error;
+  }
+
+  const content = data?.choices?.[0]?.message?.content;
+
+  if (!content) {
+    throw new Error("The AI returned no character data.");
+  }
+
+  const cleaned = content
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+
+  const result = JSON.parse(cleaned);
+
+  if (!Array.isArray(result.characters)) {
+    throw new Error("The AI returned an invalid character list.");
+  }
+
+  return result.characters;
+}
+
 async function handleAPI(req, res, url) {
   if (
     req.method === "GET" &&
