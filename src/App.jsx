@@ -395,7 +395,7 @@ export default function App() {
               <div className="notice">
                 <Sparkles size={18} />
                 <p>
-                  <strong>Current stage:</strong> The backend validates your idea and prepares professional screenplay instructions. Actual AI screenplay generation and cinematic video generation will be connected in later stages.
+                  <strong>Current stage:</strong> AI screenplay generation is connected and working. Character image generation, cinematic scene generation, voice, sound design and automatic film assembly are the next development stages.
                 </p>
               </div>
             </>
