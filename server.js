@@ -263,7 +263,63 @@ Return no Markdown or explanations.`,
 
   return result.characters;
 }
+async function generateCharacterImageWithCloudflare(character) {
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 
+  if (!token || !accountId) {
+    throw new Error("Cloudflare credentials are missing.");
+  }
+
+  const prompt = `
+Create a professional cinematic character portrait for a Nigerian film.
+Character: ${character.name || "Unknown"}
+Age: ${character.age || ""}
+Role: ${character.role || ""}
+Appearance: ${character.appearance || ""}
+Hair: ${character.hair || ""}
+Wardrobe: ${character.wardrobe || ""}
+Visual identity: ${character.visual_identity || ""}
+Photorealistic, realistic human features, cinematic lighting,
+consistent appearance, detailed face, professional film production.
+  `.trim().slice(0, 2000);
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 120000);
+
+  try {
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt, steps: 4 }),
+        signal: controller.signal
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.errors?.[0]?.message || `Cloudflare error: ${response.status}`
+      );
+    }
+
+    const image = result.result?.image;
+
+    if (!image) {
+      throw new Error("Cloudflare did not return an image.");
+    }
+
+    return `data:image/jpeg;base64,${image}`;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 async function handleAPI(req, res, url) {
   if (
