@@ -428,7 +428,32 @@ const [charactersError, setCharactersError] = useState('')
                   </pre>
                 </div>
               )}
+              {promptResult && (
+                <div className="story-box">
+                  <h2>Next: Build Your Characters</h2>
+                  <p>
+                    Let Cinema AI identify your characters and develop
+                    their personalities, appearance and clothing.
+                  </p>
 
+                  <button
+                    className="primary-button"
+                    onClick={generateCharacters}
+                    disabled={charactersLoading}
+                  >
+                    <Users size={18} />
+                    {charactersLoading
+                      ? 'Creating characters...'
+                      : 'Build My Characters'}
+                  </button>
+
+                  {charactersError && (
+                    <div className="notice" role="alert">
+                      <p>{charactersError}</p>
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="notice">
                 <Sparkles size={18} />
                 <p>
