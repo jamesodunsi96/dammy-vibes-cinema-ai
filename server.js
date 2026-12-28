@@ -166,6 +166,23 @@ async function generateCharactersWithGroq(screenplay) {
     throw new Error("Cinema AI is not configured.");
   }
 
+  // Extract only the character-related sections.
+  const mainSection = screenplay.match(
+    /##\s*MAIN CHARACTERS([\s\S]*?)(?=\n##\s|$)/i
+  );
+
+  const appearanceSection = screenplay.match(
+    /##\s*CHARACTER APPEARANCE GUIDE([\s\S]*?)(?=\n##\s|$)/i
+  );
+
+  const characterSource = [
+    mainSection ? mainSection[0] : "",
+    appearanceSection ? appearanceSection[0] : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+    .slice(0, 6000) || screenplay.slice(0, 6000);
+
   const response = await fetch(GROQ_URL, {
     method: "POST",
     headers: {
@@ -179,38 +196,39 @@ async function generateCharactersWithGroq(screenplay) {
           role: "system",
           content: `You are the Character Development Department of DAMMY VIBES CINEMA AI.
 
-Analyze the screenplay and extract every important character.
+Extract the important characters from the supplied screenplay information.
 
-Return ONLY valid JSON in this exact structure:
+Return ONLY valid JSON in this structure:
 {
   "characters": [
     {
       "name": "Character name",
-      "age": "Age or approximate age",
-      "role": "Role in the film",
-      "personality": "Personality description",
+      "age": "Age",
+      "role": "Role",
+      "personality": "Short description",
       "motivation": "Main motivation",
       "background": "Short background",
-      "appearance": "Detailed physical appearance",
+      "appearance": "Physical appearance",
       "hair": "Hair style and color",
-      "wardrobe": "Clothing style",
-      "visual_identity": "Distinctive features that must remain consistent in every scene"
+      "wardrobe": "Clothing",
+      "visual_identity": "Features that must remain consistent"
     }
   ]
 }
 
+Preserve established details.
 Do not invent unnecessary characters.
-Preserve details established in the screenplay.
-If a detail is unknown, use "Not specified".
-Keep each character visually distinctive.`,
+Use "Not specified" for unknown details.
+Keep descriptions concise.
+Return no Markdown or explanations.`,
         },
         {
           role: "user",
-          content: screenplay,
+          content: characterSource,
         },
       ],
       temperature: 0.3,
-      max_completion_tokens: 5000,
+      max_completion_tokens: 2500,
     }),
     signal: AbortSignal.timeout(120000),
   });
@@ -245,6 +263,7 @@ Keep each character visually distinctive.`,
 
   return result.characters;
 }
+
 
 async function handleAPI(req, res, url) {
   if (
