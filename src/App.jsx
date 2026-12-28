@@ -349,19 +349,56 @@ export default function App() {
                   rows={9}
                 />
 
+                
                 <div className="story-footer">
                   <span>{story.length} characters</span>
-                  <button className="primary-button" onClick={saveStory}>
-                    <Sparkles size={17} /> Save my story
+                  <button
+                    className="primary-button"
+                    onClick={generateScreenplay}
+                    disabled={generating}
+                  >
+                    <Sparkles size={17} />
+                    {generating ? 'Preparing...' : 'Prepare my screenplay'}
                   </button>
                 </div>
+
+                {apiError && (
+                  <div className="notice" role="alert">
+                    <p>{apiError}</p>
+                  </div>
+                )}
               </div>
+
+              {promptResult && (
+                <div className="story-box">
+                  <div className="story-box-heading">
+                    <div className="story-icon">
+                      <Sparkles size={24} />
+                    </div>
+                    <div>
+                      <h2>Screenplay instructions prepared</h2>
+                      <p>Your story reached the Cinema AI backend. The actual AI model is not connected yet.</p>
+                    </div>
+                  </div>
+
+                  <pre style={{
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                    maxHeight: '420px',
+                    overflowY: 'auto'
+                  }}>
+                    {promptResult}
+                  </pre>
+                </div>
+              )}
+
               <div className="notice">
                 <Sparkles size={18} />
-                <p><strong>Coming next:</strong> AI screenplay writing, character creation, scene planning and cinematic video generation.</p>
+                <p>
+                  <strong>Current stage:</strong> The backend validates your idea and prepares professional screenplay instructions. Actual AI screenplay generation and cinematic video generation will be connected in later stages.
+                </p>
               </div>
-            </>
-          )}
+
 
           {activePage === 'Characters' && (
             <>
