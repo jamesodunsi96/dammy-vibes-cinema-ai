@@ -178,8 +178,28 @@ function serveWebsite(req, res, url) {
   fs.createReadStream(filePath).pipe(res);
 }
 
+
+const WEBSITE_ORIGIN =
+  "https://dammy-vibes-cinema-ai.onrender.com";
+
 const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+
+  if (origin === WEBSITE_ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", WEBSITE_ORIGIN);
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  }
+
+  res.setHeader("Vary", "Origin");
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
+
   try {
+
     const url = new URL(
       req.url,
       `http://${req.headers.host || "localhost"}`
