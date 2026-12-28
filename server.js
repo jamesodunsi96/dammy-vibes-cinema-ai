@@ -304,7 +304,45 @@ async function handleAPI(req, res, url) {
       });
     }
   }
+  if (
+    req.method === "POST" &&
+    url.pathname === "/api/cinema/characters"
+  ) {
+    try {
+      const input = await readBody(req);
 
+      if (
+        typeof input.screenplay !== "string" ||
+        !input.screenplay.trim()
+      ) {
+        return sendJSON(res, 400, {
+          ok: false,
+          error: "A screenplay is required to generate characters.",
+        });
+      }
+
+      const characters = await generateCharactersWithGroq(
+        input.screenplay
+      );
+
+      return sendJSON(res, 200, {
+        ok: true,
+        engine: "DV_CINEMA_ENGINE",
+        status: "characters_generated",
+        aiModelConnected: true,
+        model: GROQ_MODEL,
+        characters,
+        message: "Your characters have been generated successfully.",
+      });
+    } catch (error) {
+      console.error("Character generation error:", error);
+
+      return sendJSON(res, error.status || 502, {
+        ok: false,
+        error: error.message || "Character generation failed.",
+      });
+    }
+  }
   if (
     req.method === "POST" &&
     url.pathname === "/api/cinema/production-plan"
