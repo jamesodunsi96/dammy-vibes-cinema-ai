@@ -98,7 +98,41 @@ const [charactersError, setCharactersError] = useState('')
       setGenerating(false)
     }
   }
+  async function generateCharacters() {
+    if (!promptResult) {
+      setCharactersError('Generate a screenplay first.')
+      return
+    }
 
+    setCharactersLoading(true)
+    setCharactersError('')
+
+    try {
+      const response = await fetch(
+        'https://dammy-vibes-cinema-api.onrender.com/api/cinema/characters',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            screenplay: promptResult
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || 'Character generation failed.')
+      }
+
+      setCharacters(data.characters || [])
+      setActivePage('Characters')
+    } catch (error) {
+      setCharactersError(error.message || 'Could not generate characters.')
+    } finally {
+      setCharactersLoading(false)
+    }
+  }
 
   return (
     <div className="app-shell">
