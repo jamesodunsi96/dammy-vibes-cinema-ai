@@ -505,3 +505,29 @@ const [charactersError, setCharactersError] = useState('')
     )}
   </>
 )}
+
+ 
+          {activePage === 'Settings' && (
+            <>
+              <div className="page-heading">
+                <div className="eyebrow">STUDIO PREFERENCES</div>
+                <h1>Settings</h1>
+                <p>Manage your cinema workspace.</p>
+              </div>
+              <div className="settings-card">
+                <h3>DAMMY VIBES CINEMA AI</h3>
+                <p>Your Imagination. Your Story. Your Cinema.</p>
+                <span className="settings-version">Development version 1.0.0</span>
+              </div>
+            </>
+          )}
+
+          <footer className="main-footer">
+            <span>DAMMY VIBES CINEMA AI</span>
+            <span>YOUR IMAGINATION. YOUR STORY. YOUR CINEMA.</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+  )
+}
