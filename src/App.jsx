@@ -138,6 +138,8 @@ const [scenesLoading, setScenesLoading] = useState(false)
 const [scenesError, setScenesError] = useState('')
   const [sceneImages, setSceneImages] = useState({})
 const [sceneImageLoading, setSceneImageLoading] = useState({})
+  const [videoSceneIndex, setVideoSceneIndex] = useState(0)
+const [videoPlaying, setVideoPlaying] = useState(false)
     // Restore saved studio work when the app opens.
   useEffect(() => {
     try {
