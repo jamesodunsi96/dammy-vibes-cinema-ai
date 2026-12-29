@@ -507,52 +507,77 @@ async function generateSceneImage(scene, index) {
 
     for (let attempt = 0; attempt < 60; attempt++) {
       await new Promise(resolve => setTimeout(resolve, 5000))
+async function generateSceneVideo() {
+  const scene = scenes[videoSceneIndex]
 
-      const statusResponse = await fetch(
-        `${baseUrl}/api/cinema/video-status?video_id=${encodeURIComponent(created.video_id)}`
+  if (!scene) {
+    setVideoError('Select a scene first.')
+    return
+  }
+
+  const imageKey = `scene-${scene.scene_number || videoSceneIndex}`
+  const imageDataUrl = sceneImages[imageKey]
+
+  if (!imageDataUrl) {
+    setVideoError('Generate a scene image first.')
+    return
+  }
+
+  const prompt = String(
+    scene.video_prompt || scene.action || ''
+  ).trim()
+
+  if (!prompt) {
+    setVideoError('This scene has no video prompt.')
+    return
+  }
+
+  setVideoGenerating(true)
+  setVideoError('')
+  setVideoStatus('Preparing your scene for video generation...')
+  setGeneratedVideoUrl('')
+
+  try {
+    const response = await fetch(
+      'https://dammy-vibes-cinema-api.onrender.com/api/cinema/hf-video',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          imageDataUrl,
+          prompt: `${prompt}. Create realistic cinematic movement, natural human expressions, believable physical motion and professional film lighting. Preserve the appearance of the people in the reference image.`
+        })
+      }
+    )
+
+    const result = await response.json()
+
+    if (!response.ok || !result.ok) {
+      throw new Error(
+        result.error || 'Video generation failed.'
       )
-
-      const result = await statusResponse.json()
-
-      if (!statusResponse.ok || !result.ok) {
-        throw new Error(result.error || 'Could not check video progress.')
-      }
-
-      const status = String(result.status || '').toLowerCase()
-
-      if (
-        status === 'completed' ||
-        status === 'success' ||
-        status === 'succeeded'
-      ) {
-        if (!result.url) {
-          throw new Error('Video completed but no video URL was returned.')
-        }
-
-        setGeneratedVideoUrl(result.url)
-        setVideoStatus('Your scene video is ready.')
-        return
-      }
-
-      if (
-        status === 'failed' ||
-        status === 'error' ||
-        status === 'cancelled'
-      ) {
-        throw new Error(result.error || 'The video generation failed.')
-      }
-
-      setVideoStatus(`Generating video... ${result.progress || 0}%`)
     }
 
-    throw new Error('Video is taking longer than expected. Check again later.')
+    if (!result.videoUrl) {
+      throw new Error(
+        'Video generation finished but no video URL was returned.'
+      )
+    }
+
+    setGeneratedVideoUrl(result.videoUrl)
+    setVideoStatus('Your scene video is ready.')
+
   } catch (error) {
-    setVideoError(error.message || 'Video generation failed.')
+    setVideoError(
+      error.message || 'Could not generate your scene video.'
+    )
     setVideoStatus('')
   } finally {
     setVideoGenerating(false)
   }
- } 
+}
   async function generateSceneDialogue(scene, index) {
     const key = `scene-${scene.scene_number || index}`
 
