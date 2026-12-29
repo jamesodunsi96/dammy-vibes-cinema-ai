@@ -455,6 +455,84 @@ async function handleAPI(req, res, url) {
 
   if (
     req.method === "POST" &&
+    url.pathname === "/api/cinema/dialogue-audio"
+  ) {
+    try {
+      const input = await readBody(req);
+
+      if (!Array.isArray(input.dialogue) || input.dialogue.length === 0) {
+        return sendJSON(res, 400, {
+          ok: false,
+          error: "Dialogue lines are required."
+        });
+      }
+
+      if (input.dialogue.length > 20) {
+        return sendJSON(res, 400, {
+          ok: false,
+          error: "Maximum 20 dialogue lines per request."
+        });
+      }
+
+      const results = [];
+
+      for (const line of input.dialogue) {
+        if (
+          typeof line.text !== "string" ||
+          !line.text.trim() ||
+          line.text.length > 5000
+        ) {
+          throw new Error("A dialogue line is empty or too long.");
+        }
+
+        const character = String(line.character || "").toLowerCase();
+
+        let voice;
+
+        if (character.includes("mama nkechi")) {
+          voice = "vh-mia";
+        } else if (character.includes("chidi")) {
+          voice = "vh-ethan";
+        } else {
+          voice = line.voice;
+        }
+
+        if (!voice) {
+          throw new Error(
+            `No voice assigned to ${line.character || "a character"}.`
+          );
+        }
+
+        const audioDataUrl = await generateVoiceHueSpeech(
+          line.text.trim(),
+          voice
+        );
+
+        results.push({
+          character: line.character,
+          voice,
+          audioDataUrl
+        });
+      }
+
+      return sendJSON(res, 200, {
+        ok: true,
+        status: "dialogue_audio_generated",
+        dialogue: results
+      });
+
+    } catch (error) {
+      console.error("Dialogue audio error:", error);
+
+      return sendJSON(res, error.status || 502, {
+        ok: false,
+        error: error.message || "Dialogue audio generation failed."
+      });
+    }
+  }
+
+  if (
+    req.method === "POST" &&
     url.pathname === "/api/cinema/screenplay"
   ) {
     try {
