@@ -436,7 +436,183 @@ async function generateVoiceHueSpeech(text, voice) {
 
   return `data:audio/mpeg;base64,${audio.toString("base64")}`;
 }
+const AGNES_API_BASE = "https://apihub.agnes-ai.com";
 
+async function createAgnesVideo(input) {
+  const apiKey = process.env.AGNES_API_KEY;
+
+  if (!apiKey) {
+    const error = new Error("AGNES_API_KEY is missing from Render.");
+    error.status = 503;
+    throw error;
+  }
+
+  const prompt = String(input.prompt || "").trim();
+
+  if (!prompt || prompt.length > 4000) {
+    const error = new Error("Enter a video prompt (maximum 4000 characters).");
+    error.status = 400;
+    throw error;
+  }
+
+  const seconds = Math.max(4, Math.min(12, Number(input.seconds) || 5));
+  const mode = input.mode || "text";
+
+  if (!["text", "keyframe", "reference"].includes(mode)) {
+    const error = new Error("Invalid video generation mode.");
+    error.status = 400;
+    throw error;
+  }
+
+  const body = {
+    model: "agnes-video-2.5-flash",
+    prompt,
+    seconds: String(seconds),
+    mode,
+    size: "720P",
+    aspect_ratio: "16:9",
+    n: 1
+  };
+
+  const validUrl = value => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  };
+
+  if (mode === "keyframe") {
+    if (input.first_frame && !validUrl(input.first_frame)) {
+      throw new Error("First-frame image must be a public HTTPS URL.");
+    }
+
+    if (input.last_frame && !validUrl(input.last_frame)) {
+      throw new Error("Last-frame image must be a public HTTPS URL.");
+    }
+
+    if (!input.first_frame && !input.last_frame) {
+      throw new Error("Keyframe mode requires a first or last frame URL.");
+    }
+
+    if (input.first_frame) body.first_frame = input.first_frame;
+    if (input.last_frame) body.last_frame = input.last_frame;
+  }
+
+  if (mode === "reference") {
+    const images = input.images || [];
+    const audios = input.audios || [];
+
+    if (!Array.isArray(images) || images.length > 5 ||
+        !Array.isArray(audios) || audios.length > 3) {
+      throw new Error("Reference mode allows up to 5 images and 3 audio URLs.");
+    }
+
+    if (!images.length && !audios.length) {
+      throw new Error("Reference mode requires image or audio URLs.");
+    }
+
+    if (![...images, ...audios].every(validUrl)) {
+      throw new Error("All reference media must use public HTTPS URLs.");
+    }
+
+    if (images.length) body.images = images;
+    if (audios.length) body.audios = audios;
+  }
+
+  const response = await fetch(`${AGNES_API_BASE}/v1/videos`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120000)
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    console.error("Agnes video creation failed:", response.status);
+
+    const error = new Error(
+      response.status === 401
+        ? "Agnes rejected the API key. Check AGNES_API_KEY in Render."
+        : response.status === 402
+        ? "Agnes reports insufficient balance or free quota. No paid generation will be attempted."
+        : response.status === 429
+        ? "Agnes rate limit reached. Wait before trying again."
+        : data.detail || data.error?.message || "Agnes could not create the video task."
+    );
+
+    error.status = response.status === 401 ? 502 :
+      response.status === 429 ? 429 :
+      response.status === 402 ? 402 :
+      response.status === 400 ? 400 : 502;
+
+    throw error;
+  }
+
+  if (!data.video_id) {
+    console.error("Agnes response did not contain video_id.");
+    const error = new Error("Agnes did not return a video ID.");
+    error.status = 502;
+    throw error;
+  }
+
+  return data;
+}
+
+async function getAgnesVideoStatus(videoId) {
+  const apiKey = process.env.AGNES_API_KEY;
+
+  if (!apiKey) {
+    const error = new Error("AGNES_API_KEY is missing from Render.");
+    error.status = 503;
+    throw error;
+  }
+
+  if (!videoId || !/^[a-zA-Z0-9_-]+$/.test(videoId)) {
+    const error = new Error("A valid video ID is required.");
+    error.status = 400;
+    throw error;
+  }
+
+  const query = new URLSearchParams({
+    video_id: videoId,
+    model_name: "agnes-video-2.5-flash"
+  });
+
+  const response = await fetch(
+    `${AGNES_API_BASE}/agnesapi?${query.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${apiKey}`
+      },
+      signal: AbortSignal.timeout(30000)
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    console.error("Agnes status check failed:", response.status);
+
+    const error = new Error(
+      response.status === 401
+        ? "Agnes rejected the API key."
+        : response.status === 429
+        ? "Agnes status-check rate limit reached. Try again shortly."
+        : "Could not retrieve the video status."
+    );
+
+    error.status = response.status === 429 ? 429 : 502;
+    throw error;
+  }
+
+  return data;
+}
 async function handleAPI(req, res, url) {
   if (
     req.method === "GET" &&
