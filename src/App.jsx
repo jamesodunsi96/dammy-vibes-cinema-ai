@@ -88,6 +88,8 @@ const [imageLoading, setImageLoading] = useState({})
   const [scenes, setScenes] = useState([])
 const [scenesLoading, setScenesLoading] = useState(false)
 const [scenesError, setScenesError] = useState('')
+  const [sceneImages, setSceneImages] = useState({})
+const [sceneImageLoading, setSceneImageLoading] = useState({})
     // Restore saved studio work when the app opens.
   useEffect(() => {
     try {
