@@ -694,7 +694,7 @@ async function inspectHuggingFaceVideoSpace() {
       api_name: item.api_name || null
     }))
   };
-
+}
 
 async function handleAPI(req, res, url) {
   if (
