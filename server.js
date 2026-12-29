@@ -321,6 +321,74 @@ consistent appearance, detailed face, professional film production.
   }
 }
 
+async function generateSceneImageWithCloudflare(scene, characters = []) {
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+
+  if (!token || !accountId) {
+    throw new Error("Cloudflare credentials are missing.");
+  }
+
+  const characterDetails = characters
+    .filter(character =>
+      (scene.characters || []).includes(character.name)
+    )
+    .map(character =>
+      `${character.name}: ${character.appearance || ""}. Hair: ${character.hair || ""}. Wardrobe: ${character.wardrobe || ""}. Identity: ${character.visual_identity || ""}.`
+    )
+    .join("\n");
+
+  const prompt = `
+Create a photorealistic cinematic film still.
+
+Film scene: ${scene.title || ""}
+Location: ${scene.location || ""}
+Time: ${scene.time || ""}
+Action: ${scene.action || ""}
+Characters in this scene: ${(scene.characters || []).join(", ")}
+
+Character appearance references:
+${characterDetails}
+
+Camera: ${scene.camera || ""}
+Lighting: ${scene.lighting || ""}
+Visual direction: ${scene.video_prompt || ""}
+
+Professional Nigerian cinema production.
+Realistic human proportions, natural expressions,
+detailed environment, cinematic composition,
+professional film lighting, widescreen 16:9 frame.
+Do not add text, captions or watermarks.
+  `.trim().slice(0, 2000);
+
+  const response = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt, steps: 4 }),
+      signal: AbortSignal.timeout(120000)
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.errors?.[0]?.message || "Scene image generation failed."
+    );
+  }
+
+  if (!result.result?.image) {
+    throw new Error("No scene image was returned.");
+  }
+
+  return `data:image/jpeg;base64,${result.result.image}`;
+}
+
 async function handleAPI(req, res, url) {
   if (
     req.method === "GET" &&
