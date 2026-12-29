@@ -363,13 +363,7 @@ const [scenesError, setScenesError] = useState('')
                           <span>{project.status}</span>
                            </div>
                             ))}
-                          </div>
-  
-                      <h3>{project.name}</h3>
-                      <span>{project.status}</span>
-                    </div>
-                  ))}
-                </div>
+                          </div>  
               )}
             </>
           )}
