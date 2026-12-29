@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Film, Clapperboard, LayoutDashboard, FolderOpen,
   Users, Settings, Plus, Sparkles, Play,
@@ -26,6 +26,62 @@ const [imageLoading, setImageLoading] = useState({})
   const [scenes, setScenes] = useState([])
 const [scenesLoading, setScenesLoading] = useState(false)
 const [scenesError, setScenesError] = useState('')
+    // Restore saved studio work when the app opens.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('dammy-vibes-cinema-project')
+
+      if (saved) {
+        const data = JSON.parse(saved)
+
+        setStory(data.story || '')
+        setProjectName(data.projectName || '')
+        setProjects(data.projects || [])
+        setGenre(data.genre || 'Drama')
+        setFilmLength(data.filmLength || '10 minutes')
+        setTone(data.tone || 'Cinematic')
+        setPromptResult(data.promptResult || '')
+        setCharacters(data.characters || [])
+        setScenes(data.scenes || [])
+      }
+    } catch (error) {
+      console.error('Could not restore saved studio work:', error)
+    }
+  }, [])
+
+  // Automatically save changes.
+  useEffect(() => {
+    const savedData = {
+      story,
+      projectName,
+      projects,
+      genre,
+      filmLength,
+      tone,
+      promptResult,
+      characters,
+      scenes
+    }
+
+    try {
+      localStorage.setItem(
+        'dammy-vibes-cinema-project',
+        JSON.stringify(savedData)
+      )
+    } catch (error) {
+      console.error('Could not save studio work:', error)
+    }
+  }, [
+    story,
+    projectName,
+    projects,
+    genre,
+    filmLength,
+    tone,
+    promptResult,
+    characters,
+    scenes
+  ])
   const navigation = [
     { name: 'Dashboard', icon: LayoutDashboard },
     { name: 'My Projects', icon: FolderOpen },
