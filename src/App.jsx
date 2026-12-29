@@ -6,6 +6,68 @@ import {
   Clock, WandSparkles, Menu, X, Video
 } from 'lucide-react'
 
+function openCinemaImageDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('dammy-vibes-cinema-images', 1)
+
+    request.onupgradeneeded = () => {
+      const db = request.result
+      if (!db.objectStoreNames.contains('portraits')) {
+        db.createObjectStore('portraits', { keyPath: 'key' })
+      }
+    }
+
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
+
+async function saveCinemaPortraits(images) {
+  const db = await openCinemaImageDB()
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('portraits', 'readwrite')
+    const store = transaction.objectStore('portraits')
+
+    Object.entries(images).forEach(([key, image]) => {
+      store.put({ key, image })
+    })
+
+    transaction.oncomplete = () => {
+      db.close()
+      resolve()
+    }
+
+    transaction.onerror = () => {
+      db.close()
+      reject(transaction.error)
+    }
+  })
+}
+
+async function loadCinemaPortraits() {
+  const db = await openCinemaImageDB()
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('portraits', 'readonly')
+    const request = transaction.objectStore('portraits').getAll()
+
+    request.onsuccess = () => {
+      const images = {}
+      request.result.forEach(item => {
+        images[item.key] = item.image
+      })
+      db.close()
+      resolve(images)
+    }
+
+    request.onerror = () => {
+      db.close()
+      reject(request.error)
+    }
+  })
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [story, setStory] = useState('')
