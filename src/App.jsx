@@ -309,6 +309,50 @@ const [sceneImageLoading, setSceneImageLoading] = useState({})
       setImageLoading(current => ({ ...current, [imageKey]: false }))
     }
   }
+  
+async function generateSceneImage(scene, index) {
+  const imageKey = `scene-${scene.scene_number || index}`
+
+  setSceneImageLoading(current => ({
+    ...current,
+    [imageKey]: true
+  }))
+
+  setScenesError('')
+
+  try {
+    const response = await fetch(
+      'https://dammy-vibes-cinema-api.onrender.com/api/cinema/scene-image',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scene,
+          characters
+        })
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok || !data.ok || !data.imageDataUrl) {
+      throw new Error(data.error || 'Scene image generation failed.')
+    }
+
+    setSceneImages(current => ({
+      ...current,
+      [imageKey]: data.imageDataUrl
+    }))
+  } catch (error) {
+    setScenesError(error.message || 'Could not generate scene image.')
+  } finally {
+    setSceneImageLoading(current => ({
+      ...current,
+      [imageKey]: false
+    }))
+  }
+}
+
   async function generateScenes() {
   if (!promptResult) {
     setScenesError('Generate a screenplay first.')
