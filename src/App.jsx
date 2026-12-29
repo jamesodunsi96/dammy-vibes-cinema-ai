@@ -648,7 +648,55 @@ const [scenesError, setScenesError] = useState('')
     )}
   </>
 )}
+{activePage === 'Scenes' && (
+  <>
+    <div className="page-heading">
+      <div className="eyebrow">CINEMATIC PRODUCTION</div>
+      <h1>Film Scenes</h1>
+      <p>Your screenplay, divided into cinematic production scenes.</p>
+    </div>
 
+    {scenesError && (
+      <div className="notice">
+        <p>{scenesError}</p>
+      </div>
+    )}
+
+    {scenes.length === 0 ? (
+      <div className="empty-state">
+        <Video size={35} />
+        <h3>No scenes generated yet.</h3>
+        <button
+          className="primary-button"
+          onClick={() => setActivePage('Story Studio')}
+        >
+          Return to Story Studio
+        </button>
+      </div>
+    ) : (
+      <div className="project-grid">
+        {scenes.map((scene, index) => (
+          <div className="project-card" key={scene.scene_number || index}>
+            <div className="project-thumbnail">
+              <Video size={40} />
+            </div>
+            <h3>Scene {scene.scene_number}: {scene.title}</h3>
+            <p><strong>Location:</strong> {scene.location}</p>
+            <p><strong>Time:</strong> {scene.time}</p>
+            <p><strong>Characters:</strong> {scene.characters?.join(', ')}</p>
+            <p><strong>Action:</strong> {scene.action}</p>
+            <p><strong>Dialogue:</strong> {scene.dialogue}</p>
+            <p><strong>Camera:</strong> {scene.camera}</p>
+            <p><strong>Lighting:</strong> {scene.lighting}</p>
+            <p><strong>Sound:</strong> {scene.sound}</p>
+            <h4>Video Generation Prompt</h4>
+            <p>{scene.video_prompt}</p>
+          </div>
+        ))}
+      </div>
+    )}
+  </>
+)}
  
           {activePage === 'Settings' && (
             <>
