@@ -487,7 +487,7 @@ async function generateSceneImage(scene, index) {
   try {
     const baseUrl = 'https://dammy-vibes-cinema-api.onrender.com'
 
-    const createResponse = await fetch(`${baseUrl}/api/cinema/video`, {
+    const createResponse = await fetch(`${baseUrl}/api/cinema/hf-video`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
