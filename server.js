@@ -661,7 +661,7 @@ async function inspectHuggingFaceVideoSpace() {
   const availableEndpoints = Object.entries(endpoints).map(
     ([name, details]) => {
       const dependency = dependencies.find(
-        item => item.api_name === name
+        item => item.api_name === name.replace(/^\//, "")
       );
 
       return {
