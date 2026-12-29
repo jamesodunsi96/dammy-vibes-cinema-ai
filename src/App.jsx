@@ -71,7 +71,51 @@ async function loadCinemaPortraits() {
     }
   })
 }
+async function saveCinemaSceneImages(images) {
+  const db = await openCinemaImageDB()
 
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('scenes', 'readwrite')
+    const store = transaction.objectStore('scenes')
+
+    Object.entries(images).forEach(([key, image]) => {
+      store.put({ key, image })
+    })
+
+    transaction.oncomplete = () => {
+      db.close()
+      resolve()
+    }
+
+    transaction.onerror = () => {
+      db.close()
+      reject(transaction.error)
+    }
+  })
+}
+
+async function loadCinemaSceneImages() {
+  const db = await openCinemaImageDB()
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('scenes', 'readonly')
+    const request = transaction.objectStore('scenes').getAll()
+
+    request.onsuccess = () => {
+      const images = {}
+      request.result.forEach(item => {
+        images[item.key] = item.image
+      })
+      db.close()
+      resolve(images)
+    }
+
+    request.onerror = () => {
+      db.close()
+      reject(request.error)
+    }
+  })
+}
 export default function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [story, setStory] = useState('')
