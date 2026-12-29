@@ -706,6 +706,29 @@ async function handleAPI(req, res, url) {
       model: GROQ_MODEL,
     });
   }
+  
+  if (
+    req.method === "GET" &&
+    url.pathname === "/api/cinema/hf-check"
+  ) {
+    try {
+      const result = await inspectHuggingFaceVideoSpace();
+
+      return sendJSON(res, 200, result);
+    } catch (error) {
+      console.error(
+        "Hugging Face connection check failed:",
+        error.message
+      );
+
+      return sendJSON(res, error.status || 502, {
+        ok: false,
+        error: error.message ||
+          "Hugging Face connection check failed."
+      });
+    }
+  }
+  
   if (
     req.method === "POST" &&
     url.pathname === "/api/cinema/video"
