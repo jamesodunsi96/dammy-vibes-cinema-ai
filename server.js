@@ -603,10 +603,13 @@ Preserve the original story and dialogue.
 Do not invent new characters.
 Keep character appearances and clothing consistent.
 Separate every numbered screenplay scene.
-Make each video prompt detailed and suitable for cinematic video generation.
-
+Make each scene concise but cinematic.
+Keep dialogue short.
+Keep each video_prompt under 100 words.
+Return complete, valid JSON only.
+Do not use markdown code fences.
 SCREENPLAY:
-${input.screenplay.slice(0, 18000)}
+${input.screenplay.slice(0, 9000)}
 `;
 
       const result = await generateWithGroq(prompt);
