@@ -116,7 +116,10 @@ Write original stories. Avoid copying existing films.`,
         },
       ],
       temperature: 0.7,
-      max_completion_tokens: 8192,
+      max_completion_tokens: Math.max(
+  512,
+  Math.min(6000, 7000 - Math.ceil((prompt.length + 1800) / 3.5))
+),
     }),
     signal: AbortSignal.timeout(120000),
   });
