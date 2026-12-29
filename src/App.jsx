@@ -568,7 +568,21 @@ const [scenesError, setScenesError] = useState('')
               </div>
             </>
             )}
+{promptResult && (
+  <div className="story-box">
+    <h2>Next: Generate Cinematic Scenes</h2>
+    <p>Turn your screenplay into individual cinematic scene prompts.</p>
 
+    <button
+      className="primary-button"
+      onClick={generateScenes}
+      disabled={scenesLoading}
+    >
+      <Video size={18} />
+      {scenesLoading ? 'Generating scenes...' : 'Generate My Scenes'}
+    </button>
+  </div>
+)}
           {activePage === 'Characters' && (
   <>
     <div className="page-heading">
