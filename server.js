@@ -451,6 +451,87 @@ async function handleAPI(req, res, url) {
       });
     }
     }
+    if (
+    req.method === "POST" &&
+    url.pathname === "/api/cinema/generate-scenes"
+  ) {
+    try {
+      const input = await readBody(req);
+
+      if (
+        typeof input.screenplay !== "string" ||
+        !input.screenplay.trim()
+      ) {
+        return sendJSON(res, 400, {
+          ok: false,
+          error: "A screenplay is required.",
+        });
+      }
+
+      const prompt = `
+You are the cinematic scene director of DAMMY VIBES CINEMA AI.
+
+Convert this screenplay into individual video-generation scenes.
+
+Return valid JSON only in this structure:
+{
+  "scenes": [
+    {
+      "scene_number": 1,
+      "title": "Scene title",
+      "location": "Location",
+      "time": "Time of day",
+      "characters": ["Character names"],
+      "action": "Detailed visual action",
+      "dialogue": "Scene dialogue",
+      "camera": "Camera angles and movement",
+      "lighting": "Lighting direction",
+      "sound": "Sound direction",
+      "video_prompt": "Complete cinematic video prompt"
+    }
+  ]
+}
+
+Preserve the original story and dialogue.
+Do not invent new characters.
+Keep character appearances and clothing consistent.
+Separate every numbered screenplay scene.
+Make each video prompt detailed and suitable for cinematic video generation.
+
+SCREENPLAY:
+${input.screenplay.slice(0, 18000)}
+`;
+
+      const result = await generateWithGroq(prompt);
+
+      let cleaned = result.screenplay
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/, "")
+        .trim();
+
+      const parsed = JSON.parse(cleaned);
+
+      if (!Array.isArray(parsed.scenes)) {
+        throw new Error("The AI returned an invalid scene list.");
+      }
+
+      return sendJSON(res, 200, {
+        ok: true,
+        status: "scenes_generated",
+        model: GROQ_MODEL,
+        scenes: parsed.scenes,
+      });
+
+    } catch (error) {
+      console.error("Scene generation error:", error);
+
+      return sendJSON(res, error.status || 502, {
+        ok: false,
+        error: error.message || "Scene generation failed.",
+      });
+    }
+    }
   if (
     req.method === "POST" &&
     url.pathname === "/api/cinema/production-plan"
