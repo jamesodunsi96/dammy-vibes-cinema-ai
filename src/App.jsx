@@ -354,8 +354,16 @@ const [scenesError, setScenesError] = useState('')
               ) : (
                 <div className="project-grid">
                   {projects.slice(-3).reverse().map(project => (
-                    <div className="project-card" key={project.id}>
-                     <div
+                   <div className="project-card" key={project.id}>
+                     <div className="project-thumbnail">
+                       <Film size={40} />
+                        </div>
+
+                         <h3>{project.name}</h3>
+                          <span>{project.status}</span>
+                           </div>
+                            ))}
+                          </div>
   className="project-thumbnail"
   style={{
     height: "260px",
@@ -568,7 +576,7 @@ const [scenesError, setScenesError] = useState('')
               </div>
             </>
             )}
-{promptResult && (
+  {promptResult && (
   <div className="story-box">
     <h2>Next: Generate Cinematic Scenes</h2>
     <p>Turn your screenplay into individual cinematic scene prompts.</p>
@@ -581,6 +589,12 @@ const [scenesError, setScenesError] = useState('')
       <Video size={18} />
       {scenesLoading ? 'Generating scenes...' : 'Generate My Scenes'}
     </button>
+
+    {scenesError && (
+      <div className="notice" role="alert">
+        <p>{scenesError}</p>
+      </div>
+    )}
   </div>
 )}
           {activePage === 'Characters' && (
