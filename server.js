@@ -628,7 +628,57 @@ async function handleAPI(req, res, url) {
       model: GROQ_MODEL,
     });
   }
+  if (
+    req.method === "POST" &&
+    url.pathname === "/api/cinema/video"
+  ) {
+    try {
+      const input = await readBody(req);
+      const result = await createAgnesVideo(input);
 
+      return sendJSON(res, 200, {
+        ok: true,
+        status: "submitted",
+        video_id: result.video_id,
+        task_id: result.id || result.task_id || null,
+        model: "agnes-video-2.5-flash"
+      });
+    } catch (error) {
+      console.error("Agnes video error:", error.message);
+
+      return sendJSON(res, error.status || 502, {
+        ok: false,
+        error: error.message || "Video generation request failed."
+      });
+    }
+  }
+
+  if (
+    req.method === "GET" &&
+    url.pathname === "/api/cinema/video-status"
+  ) {
+    try {
+      const result = await getAgnesVideoStatus(
+        url.searchParams.get("video_id")
+      );
+
+      return sendJSON(res, 200, {
+        ok: true,
+        status: result.status || "processing",
+        progress: result.progress ?? 0,
+        video_id: result.video_id || url.searchParams.get("video_id"),
+        url: result.url || null,
+        error: result.error || null
+      });
+    } catch (error) {
+      console.error("Agnes status error:", error.message);
+
+      return sendJSON(res, error.status || 502, {
+        ok: false,
+        error: error.message || "Video status check failed."
+      });
+    }
+  }
   if (
     req.method === "POST" &&
     url.pathname === "/api/cinema/dialogue-audio"
