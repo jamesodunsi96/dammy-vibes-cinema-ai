@@ -696,6 +696,186 @@ async function inspectHuggingFaceVideoSpace() {
   };
 }
 
+async function generateHuggingFaceVideo(input) {
+  const token = process.env.HF_TOKEN;
+
+  if (!token) {
+    const error = new Error("HF_TOKEN is missing from Render.");
+    error.status = 503;
+    throw error;
+  }
+
+  const imageDataUrl = String(input.imageDataUrl || "");
+  const prompt = String(input.prompt || "").trim();
+
+  const match = imageDataUrl.match(
+    /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/
+  );
+
+  if (!match) {
+    const error = new Error(
+      "A valid PNG, JPEG or WebP scene image is required."
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  if (!prompt || prompt.length > 2000) {
+    const error = new Error(
+      "Enter a video motion prompt (maximum 2000 characters)."
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  const imageBuffer = Buffer.from(match[2], "base64");
+
+  if (!imageBuffer.length || imageBuffer.length > 8 * 1024 * 1024) {
+    const error = new Error(
+      "Scene image must be smaller than 8 MB."
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  const baseUrl =
+    "https://gojoosama-ltx-video-i2v.hf.space";
+
+  const headers = {
+    "X-HF-Authorization": `Bearer ${token}`
+  };
+
+  const mimeType = `image/${match[1]}`;
+  const extension = match[1] === "jpeg" ? "jpg" : match[1];
+
+  const form = new FormData();
+
+  form.append(
+    "files",
+    new Blob([imageBuffer], { type: mimeType }),
+    `cinema-scene.${extension}`
+  );
+
+  const uploadResponse = await fetch(
+    `${baseUrl}/gradio_api/upload`,
+    {
+      method: "POST",
+      headers,
+      body: form,
+      signal: AbortSignal.timeout(60000)
+    }
+  );
+
+  const uploadResult = await uploadResponse.json().catch(() => null);
+
+  if (!uploadResponse.ok || !Array.isArray(uploadResult) ||
+      !uploadResult[0]) {
+    throw new Error(
+      "Hugging Face could not upload the scene image."
+    );
+  }
+
+  const imageFile = {
+    path: uploadResult[0],
+    meta: { _type: "gradio.FileData" },
+    orig_name: `cinema-scene.${extension}`
+  };
+
+  const sessionHash = crypto.randomUUID();
+
+  const joinResponse = await fetch(
+    `${baseUrl}/gradio_api/queue/join`,
+    {
+      method: "POST",
+      headers: {
+        ...headers,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        data: [
+          imageFile,
+          prompt,
+          768,
+          512,
+          49,
+          3.0,
+          -1
+        ],
+        fn_index: 0,
+        session_hash: sessionHash
+      }),
+      signal: AbortSignal.timeout(60000)
+    }
+  );
+
+  const joinResult = await joinResponse.json().catch(() => ({}));
+
+  if (!joinResponse.ok) {
+    throw new Error(
+      joinResult.error || "Hugging Face rejected the video request."
+    );
+  }
+
+  const queueResponse = await fetch(
+    `${baseUrl}/gradio_api/queue/data?session_hash=${encodeURIComponent(sessionHash)}`,
+    {
+      headers,
+      signal: AbortSignal.timeout(240000)
+    }
+  );
+
+  if (!queueResponse.ok) {
+    throw new Error("Could not retrieve the video generation result.");
+  }
+
+  const streamText = await queueResponse.text();
+
+  const events = streamText
+    .split(/\r?\n/)
+    .filter(line => line.startsWith("data:"))
+    .map(line => {
+      try {
+        return JSON.parse(line.slice(5).trim());
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+
+  const completed = events.find(
+    event => event.msg === "process_completed"
+  );
+
+  if (!completed) {
+    const failure = events.find(
+      event => event.msg === "process_failed"
+    );
+
+    throw new Error(
+      failure?.message ||
+      "Video generation did not return a completed result."
+    );
+  }
+
+  const video = completed.output?.data?.[0]?.video;
+
+  if (!video?.path) {
+    throw new Error(
+      "Hugging Face completed the task but returned no video file."
+    );
+  }
+
+  const videoUrl = video.url ||
+    `${baseUrl}/gradio_api/file=${encodeURIComponent(video.path)}`;
+
+  return {
+    ok: true,
+    status: "completed",
+    model: "Lightricks/LTX-Video",
+    videoUrl
+  };
+}
+
 async function handleAPI(req, res, url) {
   if (
     req.method === "GET" &&
