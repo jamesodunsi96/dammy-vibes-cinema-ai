@@ -460,6 +460,70 @@ async function generateSceneImage(scene, index) {
     setScenesLoading(false)
   }
   }
+  
+  async function generateSceneDialogue(scene, index) {
+    const key = `scene-${scene.scene_number || index}`
+
+    setDialogueLoading(current => ({ ...current, [key]: true }))
+    setDialogueError('')
+
+    try {
+      const raw = String(scene.dialogue || '')
+
+      const lines = raw
+        .split(/\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const match = line.match(/^([^:]+):\s*(.+)$/)
+          if (!match) return null
+
+          return {
+            character: match[1].trim(),
+            text: match[2].trim()
+          }
+        })
+        .filter(line =>
+          line &&
+          (line.character.toLowerCase().includes('mama nkechi') ||
+           line.character.toLowerCase().includes('chidi'))
+        )
+
+      if (lines.length === 0) {
+        throw new Error(
+          'No Mama Nkechi or Chidi dialogue found. Dialogue must use Character: spoken words.'
+        )
+      }
+
+      const response = await fetch(
+        'https://dammy-vibes-cinema-api.onrender.com/api/cinema/dialogue-audio',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dialogue: lines })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || 'Voice generation failed.')
+      }
+
+      setDialogueAudio(current => ({
+        ...current,
+        [key]: data.dialogue
+      }))
+    } catch (error) {
+      setDialogueError(error.message || 'Could not generate dialogue audio.')
+    } finally {
+      setDialogueLoading(current => ({
+        ...current,
+        [key]: false
+      }))
+    }
+  }
+
   return (
     <div className="app-shell">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
