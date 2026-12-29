@@ -529,49 +529,6 @@ async function generateSceneVideo() {
         `${baseUrl}/api/cinema/video-status?video_id=${encodeURIComponent(created.video_id)}`
       )
 
-      const result = await statusResponse.json()
-
-      if (!statusResponse.ok || !result.ok) {
-        throw new Error(result.error || 'Could not check video progress.')
-      }
-
-      const status = String(result.status || '').toLowerCase()
-
-      if (
-        status === 'completed' ||
-        status === 'success' ||
-        status === 'succeeded'
-      ) {
-        if (!result.url) {
-          throw new Error('Video completed but no video URL was returned.')
-        }
-
-        setGeneratedVideoUrl(result.url)
-        setVideoStatus('Your scene video is ready.')
-        return
-      }
-
-      if (
-        status === 'failed' ||
-        status === 'error' ||
-        status === 'cancelled'
-      ) {
-        throw new Error(result.error || 'The video generation failed.')
-      }
-
-      setVideoStatus(
-        `Generating video... ${result.progress || 0}%`
-      )
-    }
-
-    throw new Error('Video is taking longer than expected. Check again later.')
-  } catch (error) {
-    setVideoError(error.message || 'Video generation failed.')
-    setVideoStatus('')
-  } finally {
-    setVideoGenerating(false)
-  }
-}
           return {
             character: match[1].trim(),
             text: match[2].trim()
