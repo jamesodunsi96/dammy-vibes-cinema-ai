@@ -1195,7 +1195,48 @@ async function generateSceneVideo() {
           </h2>
 
           <p>{scenes[videoSceneIndex]?.video_prompt}</p>
+<button
+  className="primary-button"
+  onClick={generateSceneVideo}
+  disabled={videoGenerating}
+  style={{ marginTop: 15 }}
+>
+  {videoGenerating ? 'Generating real video...' : 'Generate Real AI Video'}
+</button>
 
+{videoStatus && (
+  <p style={{ marginTop: 12 }}>{videoStatus}</p>
+)}
+
+{videoError && (
+  <div className="notice" role="alert">
+    <p>{videoError}</p>
+  </div>
+)}
+
+{generatedVideoUrl && (
+  <div style={{ marginTop: 20 }}>
+    <h3>Generated Scene Video</h3>
+    <video
+      src={generatedVideoUrl}
+      controls
+      playsInline
+      style={{
+        width: '100%',
+        borderRadius: 14,
+        background: '#000'
+      }}
+    />
+    <a
+      href={generatedVideoUrl}
+      target="_blank"
+      rel="noreferrer"
+      style={{ display: 'inline-block', marginTop: 12 }}
+    >
+      Open video
+    </a>
+  </div>
+)}
           <button
             className="primary-button"
             onClick={() =>
