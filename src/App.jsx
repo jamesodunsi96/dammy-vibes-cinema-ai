@@ -971,7 +971,101 @@ async function generateSceneImage(scene, index) {
     )}
   </>
 )}
- 
+ {activePage === 'Video Studio' && (
+  <>
+    <style>{`
+      @keyframes cinemaMotion {
+        0% { transform: scale(1) translate(0, 0); }
+        50% { transform: scale(1.16) translate(-2%, -1%); }
+        100% { transform: scale(1.08) translate(2%, 1%); }
+      }
+      .cinema-motion {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        animation: cinemaMotion 12s ease-in-out infinite alternate;
+      }
+      .cinema-screen {
+        background: #05070d;
+        overflow: hidden;
+        border-radius: 14px;
+        height: 300px;
+      }
+    `}</style>
+
+    <div className="page-heading">
+      <div className="eyebrow">FILM PRODUCTION</div>
+      <h1>Video Studio</h1>
+      <p>Turn your saved scene images into cinematic motion previews.</p>
+    </div>
+
+    {scenes.length === 0 ? (
+      <div className="empty-state">
+        <Video size={35} />
+        <h3>Generate your scenes first.</h3>
+        <button className="primary-button"
+          onClick={() => setActivePage('Scenes')}>
+          Open Scenes
+        </button>
+      </div>
+    ) : (
+      <>
+        <div className="cinema-screen">
+          {sceneImages[`scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`] ? (
+            <img
+              key={videoSceneIndex}
+              className={videoPlaying ? 'cinema-motion' : ''}
+              src={sceneImages[`scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`]}
+              alt="Cinematic scene preview"
+            />
+          ) : (
+            <div style={{color:'white',padding:30}}>
+              <h3>Scene image not available</h3>
+              <p>Generate this scene image in the Scenes page first.</p>
+            </div>
+          )}
+        </div>
+
+        <div className="project-card" style={{marginTop:20}}>
+          <h2>
+            Scene {scenes[videoSceneIndex]?.scene_number}:
+            {' '}{scenes[videoSceneIndex]?.title}
+          </h2>
+
+          <p>{scenes[videoSceneIndex]?.video_prompt}</p>
+
+          <button className="primary-button"
+            onClick={() => setVideoPlaying(!videoPlaying)}>
+            {videoPlaying ? 'Pause Motion' : 'Play Cinematic Motion'}
+          </button>
+
+          <div style={{display:'flex',gap:10,marginTop:15,flexWrap:'wrap'}}>
+            <button className="secondary-button"
+              disabled={videoSceneIndex === 0}
+              onClick={() => {
+                setVideoPlaying(false)
+                setVideoSceneIndex(i => i - 1)
+              }}>
+              Previous Scene
+            </button>
+
+            <button className="secondary-button"
+              disabled={videoSceneIndex >= scenes.length - 1}
+              onClick={() => {
+                setVideoPlaying(false)
+                setVideoSceneIndex(i => i + 1)
+              }}>
+              Next Scene
+            </button>
+          </div>
+
+          <p>Scene {videoSceneIndex + 1} of {scenes.length}</p>
+          <p>Preview mode — this is not an exported video file yet.</p>
+        </div>
+      </>
+    )}
+  </>
+)}
           {activePage === 'Settings' && (
             <>
               <div className="page-heading">
