@@ -1102,6 +1102,45 @@ async function generateSceneImage(scene, index) {
 
           <p>{scenes[videoSceneIndex]?.video_prompt}</p>
 
+          <button
+            className="primary-button"
+            onClick={() =>
+              generateSceneDialogue(
+                scenes[videoSceneIndex],
+                videoSceneIndex
+              )
+            }
+            disabled={!!dialogueLoading[
+              `scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`
+            ]}
+          >
+            {dialogueLoading[
+              `scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`
+            ]
+              ? 'Generating character voices...'
+              : 'Generate Character Dialogue'}
+          </button>
+
+          {dialogueError && (
+            <div className="notice" role="alert">
+              <p>{dialogueError}</p>
+            </div>
+          )}
+
+          {(dialogueAudio[
+            `scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`
+          ] || []).map((line, i) => (
+            <div key={i} style={{ marginTop: 15 }}>
+              <strong>{line.character}</strong>
+              <audio
+                controls
+                preload="none"
+                src={line.audioDataUrl}
+                style={{ width: '100%', marginTop: 8 }}
+              />
+            </div>
+          ))}
+
           <button className="primary-button"
             onClick={() => setVideoPlaying(!videoPlaying)}>
             {videoPlaying ? 'Pause Motion' : 'Play Cinematic Motion'}
