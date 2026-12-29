@@ -45,14 +45,14 @@ function sendJSON(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-async function readBody(req) {
+async function readBody(req, maxBytes = 1024 * 1024) {
   let body = "";
   let size = 0;
 
   for await (const chunk of req) {
     size += chunk.length;
 
-    if (size > 1024 * 1024) {
+    if (size > maxBytes) {
       throw new Error("Request is too large.");
     }
 
