@@ -392,6 +392,51 @@ Do not add text, captions or watermarks.
   return `data:image/jpeg;base64,${result.result.image}`;
 }
 
+async function generateVoiceHueSpeech(text, voice) {
+  const apiKey = process.env.VOICEHUE_API_KEY;
+
+  if (!apiKey) {
+    const error = new Error("VOICEHUE_API_KEY is missing from Render.");
+    error.status = 503;
+    throw error;
+  }
+
+  const response = await fetch("https://voicehue.com/v1/audio/speech", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: "voicehue-tts",
+      input: text,
+      voice,
+      response_format: "mp3",
+      max_overflow_credits: 0
+    }),
+    signal: AbortSignal.timeout(120000)
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    const error = new Error(
+      response.status === 429
+        ? "VoiceHue free voice quota reached. Please wait for the quota to reset."
+        : `VoiceHue error: ${message.slice(0, 300)}`
+    );
+    error.status = response.status === 429 ? 429 : 502;
+    throw error;
+  }
+
+  const audio = Buffer.from(await response.arrayBuffer());
+
+  if (!audio.length) {
+    throw new Error("VoiceHue returned empty audio.");
+  }
+
+  return `data:audio/mpeg;base64,${audio.toString("base64")}`;
+}
+
 async function handleAPI(req, res, url) {
   if (
     req.method === "GET" &&
