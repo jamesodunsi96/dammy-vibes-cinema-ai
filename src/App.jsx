@@ -236,6 +236,7 @@ useEffect(() => {
   { name: 'My Projects', icon: FolderOpen },
   { name: 'Story Studio', icon: Clapperboard },
   { name: 'Scenes', icon: Clapperboard },
+  { name: 'Video Studio', icon: Video },
   { name: 'Characters', icon: Users },
   { name: 'Settings', icon: Settings }
 ]
