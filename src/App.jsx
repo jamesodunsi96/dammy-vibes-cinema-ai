@@ -23,6 +23,9 @@ const [charactersLoading, setCharactersLoading] = useState(false)
 const [charactersError, setCharactersError] = useState('')
   const [characterImages, setCharacterImages] = useState({})
 const [imageLoading, setImageLoading] = useState({})
+  const [scenes, setScenes] = useState([])
+const [scenesLoading, setScenesLoading] = useState(false)
+const [scenesError, setScenesError] = useState('')
   const navigation = [
     { name: 'Dashboard', icon: LayoutDashboard },
     { name: 'My Projects', icon: FolderOpen },
