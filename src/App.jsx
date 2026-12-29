@@ -10,11 +10,16 @@ function openCinemaImageDB() {
   return new Promise((resolve, reject) => {
  const request = indexedDB.open('dammy-vibes-cinema-images', 2)
     request.onupgradeneeded = () => {
-      const db = request.result
-      if (!db.objectStoreNames.contains('portraits')) {
-        db.createObjectStore('portraits', { keyPath: 'key' })
-      }
-    }
+  const db = request.result
+
+  if (!db.objectStoreNames.contains('portraits')) {
+    db.createObjectStore('portraits', { keyPath: 'key' })
+  }
+
+  if (!db.objectStoreNames.contains('scenes')) {
+    db.createObjectStore('scenes', { keyPath: 'key' })
+  }
+}
 
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
