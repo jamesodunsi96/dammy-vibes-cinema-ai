@@ -144,6 +144,25 @@ const [scenesError, setScenesError] = useState('')
     characters,
     scenes
   ])
+  
+  // Restore generated character portraits.
+  useEffect(() => {
+    loadCinemaPortraits()
+      .then(images => setCharacterImages(images))
+      .catch(error => {
+        console.error('Could not restore portraits:', error)
+      })
+  }, [])
+
+  // Automatically save generated portraits.
+  useEffect(() => {
+    if (Object.keys(characterImages).length === 0) return
+
+    saveCinemaPortraits(characterImages).catch(error => {
+      console.error('Could not save portraits:', error)
+    })
+  }, [characterImages])
+
   const navigation = [
     { name: 'Dashboard', icon: LayoutDashboard },
     { name: 'My Projects', icon: FolderOpen },
