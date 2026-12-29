@@ -519,6 +519,42 @@ async function handleAPI(req, res, url) {
       });
     }
     }
+  
+  if (
+    req.method === "POST" &&
+    url.pathname === "/api/cinema/scene-image"
+  ) {
+    try {
+      const input = await readBody(req);
+
+      if (!input.scene || typeof input.scene !== "object") {
+        return sendJSON(res, 400, {
+          ok: false,
+          error: "Scene details are required."
+        });
+      }
+
+      const imageDataUrl = await generateSceneImageWithCloudflare(
+        input.scene,
+        Array.isArray(input.characters) ? input.characters : []
+      );
+
+      return sendJSON(res, 200, {
+        ok: true,
+        status: "scene_image_generated",
+        imageDataUrl,
+        model: "@cf/black-forest-labs/flux-1-schnell"
+      });
+    } catch (error) {
+      console.error("Scene image error:", error);
+
+      return sendJSON(res, error.status || 502, {
+        ok: false,
+        error: error.message || "Scene image generation failed."
+      });
+    }
+  }
+
     if (
     req.method === "POST" &&
     url.pathname === "/api/cinema/generate-scenes"
