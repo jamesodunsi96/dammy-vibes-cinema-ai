@@ -569,53 +569,6 @@ async function generateSceneImage(scene, index) {
         .map(line => {
           const match = line.match(/^([^:]+):\s*(.+)$/)
           if (!match) return null
-async function generateSceneVideo() {
-  const scene = scenes[videoSceneIndex]
-
-  if (!scene) {
-    setVideoError('Select a scene first.')
-    return
-  }
-
-  const prompt = String(scene.video_prompt || scene.action || '').trim()
-
-  if (!prompt) {
-    setVideoError('This scene has no video prompt.')
-    return
-  }
-
-  setVideoGenerating(true)
-  setVideoError('')
-  setVideoStatus('Submitting video request...')
-  setGeneratedVideoUrl('')
-
-  try {
-    const baseUrl = 'https://dammy-vibes-cinema-api.onrender.com'
-
-    const createResponse = await fetch(`${baseUrl}/api/cinema/video`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt: `${prompt}\n\nCreate a realistic cinematic film scene with natural human movement, believable facial expressions, physical interaction, professional camera movement and consistent film lighting. Widescreen 16:9.`,
-        seconds: 8,
-        mode: 'text'
-      })
-    })
-
-    const created = await createResponse.json()
-
-    if (!createResponse.ok || !created.ok || !created.video_id) {
-      throw new Error(created.error || 'Could not submit the video request.')
-    }
-
-    setVideoStatus('Video submitted. Waiting for generation...')
-
-    for (let attempt = 0; attempt < 60; attempt++) {
-      await new Promise(resolve => setTimeout(resolve, 5000))
-
-      const statusResponse = await fetch(
-        `${baseUrl}/api/cinema/video-status?video_id=${encodeURIComponent(created.video_id)}`
-      )
 
           return {
             character: match[1].trim(),
