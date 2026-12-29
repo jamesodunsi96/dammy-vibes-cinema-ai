@@ -230,12 +230,13 @@ useEffect(() => {
   })
 }, [sceneImages])
   const navigation = [
-    { name: 'Dashboard', icon: LayoutDashboard },
-    { name: 'My Projects', icon: FolderOpen },
-    { name: 'Story Studio', icon: Clapperboard },
-    { name: 'Characters', icon: Users },
-    { name: 'Settings', icon: Settings }
-  ]
+  { name: 'Dashboard', icon: LayoutDashboard },
+  { name: 'My Projects', icon: FolderOpen },
+  { name: 'Story Studio', icon: Clapperboard },
+  { name: 'Scenes', icon: Clapperboard },
+  { name: 'Characters', icon: Users },
+  { name: 'Settings', icon: Settings }
+]
 
   function createProject() {
     if (!projectName.trim()) return
