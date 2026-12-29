@@ -535,7 +535,7 @@ async function createAgnesVideo(input) {
 
   if (!response.ok) {
     console.error("Agnes video creation failed:", response.status);
-
+console.error("Agnes full error response:", JSON.stringify(data));
     const error = new Error(
       response.status === 401
         ? "Agnes rejected the API key. Check AGNES_API_KEY in Render."
