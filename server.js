@@ -683,13 +683,18 @@ async function inspectHuggingFaceVideoSpace() {
     }
   );
 
+  
   return {
     ok: true,
     space: "Gojoosama/ltx-video-i2v",
     status: config?.components ? "available" : "unknown",
-    endpoints: availableEndpoints
+    endpoints: availableEndpoints,
+    dependencies: dependencies.map(item => ({
+      id: item.id,
+      api_name: item.api_name || null
+    }))
   };
-}
+
 
 async function handleAPI(req, res, url) {
   if (
