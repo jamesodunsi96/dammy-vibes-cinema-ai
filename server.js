@@ -913,6 +913,25 @@ async function handleAPI(req, res, url) {
       });
     }
   }
+ 
+if (
+  req.method === "POST" &&
+  url.pathname === "/api/cinema/hf-video"
+) {
+  try {
+    const input = await readBody(req, 12 * 1024 * 1024);
+    const result = await generateHuggingFaceVideo(input);
+
+    return sendJSON(res, 200, result);
+  } catch (error) {
+    console.error("Hugging Face video error:", error.message);
+
+    return sendJSON(res, error.status || 502, {
+      ok: false,
+      error: error.message || "Hugging Face video generation failed."
+    });
+  }
+}
   
   if (
     req.method === "POST" &&
