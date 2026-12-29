@@ -170,6 +170,42 @@ const [scenesError, setScenesError] = useState('')
       setImageLoading(current => ({ ...current, [imageKey]: false }))
     }
   }
+  async function generateScenes() {
+  if (!promptResult) {
+    setScenesError('Generate a screenplay first.')
+    return
+  }
+
+  setScenesLoading(true)
+  setScenesError('')
+  setScenes([])
+
+  try {
+    const response = await fetch(
+      'https://dammy-vibes-cinema-api.onrender.com/api/cinema/generate-scenes',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          screenplay: promptResult
+        })
+      }
+    )
+
+    const data = await response.json()
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || 'Scene generation failed.')
+    }
+
+    setScenes(data.scenes || [])
+    setActivePage('Scenes')
+  } catch (error) {
+    setScenesError(error.message || 'Could not generate scenes.')
+  } finally {
+    setScenesLoading(false)
+  }
+  }
   return (
     <div className="app-shell">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
