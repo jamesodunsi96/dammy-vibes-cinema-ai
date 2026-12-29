@@ -913,9 +913,44 @@ async function generateSceneImage(scene, index) {
       <div className="project-grid">
         {scenes.map((scene, index) => (
           <div className="project-card" key={scene.scene_number || index}>
-            <div className="project-thumbnail">
-              <Video size={40} />
-            </div>
+            {(() => {
+  const imageKey = `scene-${scene.scene_number || index}`
+
+  return (
+    <>
+      <div
+        className="project-thumbnail"
+        style={{ height: '260px', overflow: 'hidden' }}
+      >
+        {sceneImages[imageKey] ? (
+          <img
+            src={sceneImages[imageKey]}
+            alt={`Scene ${scene.scene_number}`}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover'
+            }}
+          />
+        ) : (
+          <Video size={40} />
+        )}
+      </div>
+
+      <button
+        className="primary-button"
+        onClick={() => generateSceneImage(scene, index)}
+        disabled={!!sceneImageLoading[imageKey]}
+      >
+        {sceneImageLoading[imageKey]
+          ? 'Generating scene image...'
+          : sceneImages[imageKey]
+            ? 'Regenerate scene image'
+            : 'Generate scene image'}
+      </button>
+    </>
+  )
+})()}
             <h3>Scene {scene.scene_number}: {scene.title}</h3>
             <p><strong>Location:</strong> {scene.location}</p>
             <p><strong>Time:</strong> {scene.time}</p>
