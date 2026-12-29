@@ -613,6 +613,84 @@ async function getAgnesVideoStatus(videoId) {
 
   return data;
 }
+
+async function inspectHuggingFaceVideoSpace() {
+  const token = process.env.HF_TOKEN;
+
+  if (!token) {
+    const error = new Error(
+      "HF_TOKEN is missing from Render."
+    );
+    error.status = 503;
+    throw error;
+  }
+
+  const baseUrl =
+    "https://gojoosama-ltx-video-i2v.hf.space";
+
+  const headers = {
+    "X-HF-Authorization": `Bearer ${token}`,
+    "Accept": "application/json"
+  };
+
+  const [infoResponse, configResponse] = await Promise.all([
+    fetch(`${baseUrl}/gradio_api/info`, {
+      headers,
+      signal: AbortSignal.timeout(30000)
+    }),
+    fetch(`${baseUrl}/config`, {
+      headers,
+      signal: AbortSignal.timeout(30000)
+    })
+  ]);
+
+  if (!infoResponse.ok || !configResponse.ok) {
+    throw new Error(
+      `Hugging Face Space could not provide its API details. Info: ${infoResponse.status}; Config: ${configResponse.status}.`
+    );
+  }
+
+  const [info, config] = await Promise.all([
+    infoResponse.json(),
+    configResponse.json()
+  ]);
+
+  const endpoints = info.named_endpoints || {};
+  const dependencies = config.dependencies || [];
+
+  const availableEndpoints = Object.entries(endpoints).map(
+    ([name, details]) => {
+      const dependency = dependencies.find(
+        item => item.api_name === name
+      );
+
+      return {
+        name,
+        fn_index: dependency?.id ?? null,
+        parameters: (details.parameters || []).map(
+          parameter => ({
+            label: parameter.label || null,
+            type: parameter.type || null
+          })
+        ),
+        returns: (details.returns || []).map(
+          output => ({
+            label: output.label || null,
+            type: output.type || null
+          })
+        )
+      };
+    }
+  );
+
+  return {
+    ok: true,
+    space: "Gojoosama/ltx-video-i2v",
+    status: config?.components ? "available" : "unknown",
+    endpoints: availableEndpoints
+  };
+}
+
 async function handleAPI(req, res, url) {
   if (
     req.method === "GET" &&
