@@ -288,14 +288,14 @@ useEffect(() => {
       console.error('Could not restore videos:', error)
     })
 }, [])
-  // Restore saved generated videos.
+  // Automatically save generated videos.
 useEffect(() => {
-  loadCinemaMedia('videos')
-    .then(videos => setGeneratedVideos(videos))
-    .catch(error => {
-      console.error('Could not restore videos:', error)
-    })
-}, [])
+  if (Object.keys(generatedVideos).length === 0) return
+
+  saveCinemaMedia('videos', generatedVideos).catch(error => {
+    console.error('Could not save videos:', error)
+  })
+}, [generatedVideos])
   const navigation = [
   { name: 'Dashboard', icon: LayoutDashboard },
   { name: 'My Projects', icon: FolderOpen },
