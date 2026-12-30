@@ -1297,7 +1297,9 @@ setVideoStatus('Your scene video is ready.')
       }}
     />
     <a
-      href={generatedVideoUrl}
+      href={generatedVideos[
+  `scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`
+]}
       target="_blank"
       rel="noreferrer"
       style={{ display: 'inline-block', marginTop: 12 }}
