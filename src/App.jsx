@@ -616,24 +616,7 @@ async function generateSceneVideo() {
   }
 }
 
-const videoKey = `scene-${scene.scene_number || videoSceneIndex}`
 
-setGeneratedVideos(current => ({
-  ...current,
-  [videoKey]: result.videoUrl
-}))
-
-setVideoStatus('Your scene video is ready.')
-
-  } catch (error) {
-    setVideoError(
-      error.message || 'Could not generate your scene video.'
-    )
-    setVideoStatus('')
-  } finally {
-    setVideoGenerating(false)
-  }
-}
   async function generateSceneDialogue(scene, index) {
     const key = `scene-${scene.scene_number || index}`
 
