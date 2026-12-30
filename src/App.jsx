@@ -1270,13 +1270,6 @@ setVideoStatus('Your scene video is ready.')
 {videoStatus && (
   <p style={{ marginTop: 12 }}>{videoStatus}</p>
 )}
-
-{videoError && (
-  <div className="notice" role="alert">
-    <p>{videoError}</p>
-  </div>
-)}
-
 {generatedVideos[
   `scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`
 ] && (
