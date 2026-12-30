@@ -8,24 +8,28 @@ import {
 
 function openCinemaImageDB() {
   return new Promise((resolve, reject) => {
- const request = indexedDB.open('dammy-vibes-cinema-images', 3)
+    const request = indexedDB.open('dammy-vibes-cinema-images', 3)
+
     request.onupgradeneeded = () => {
-  const db = request.result
+      const db = request.result
 
-  if (!db.objectStoreNames.contains('portraits')) {
-    db.createObjectStore('portraits', { keyPath: 'key' })
-  }
+      if (!db.objectStoreNames.contains('portraits')) {
+        db.createObjectStore('portraits', { keyPath: 'key' })
+      }
 
-  if (!db.objectStoreNames.contains('scenes')) {
-    db.createObjectStore('scenes', { keyPath: 'key' })
-  }
-}
-if (!db.objectStoreNames.contains('videos')) {
-  db.createObjectStore('videos', { keyPath: 'key' })
-}
-if (!db.objectStoreNames.contains('dialogue')) {
-  db.createObjectStore('dialogue', { keyPath: 'key' })
-}
+      if (!db.objectStoreNames.contains('scenes')) {
+        db.createObjectStore('scenes', { keyPath: 'key' })
+      }
+
+      if (!db.objectStoreNames.contains('videos')) {
+        db.createObjectStore('videos', { keyPath: 'key' })
+      }
+
+      if (!db.objectStoreNames.contains('dialogue')) {
+        db.createObjectStore('dialogue', { keyPath: 'key' })
+      }
+    }
+
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
   })
