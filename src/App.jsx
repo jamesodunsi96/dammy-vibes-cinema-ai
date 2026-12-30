@@ -550,6 +550,8 @@ async function generateSceneVideo() {
   }
 
   const imageKey = `scene-${scene.scene_number || videoSceneIndex}`
+  setVideoError('')
+setVideoStatus('')
   const imageDataUrl = sceneImages[imageKey]
 
   if (!imageDataUrl) {
