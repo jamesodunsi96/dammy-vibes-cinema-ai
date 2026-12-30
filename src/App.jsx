@@ -280,7 +280,7 @@ useEffect(() => {
     console.error('Could not save scene images:', error)
   })
 }, [sceneImages])
-  // Restore saved generated videos.
+// Restore saved generated videos.
 useEffect(() => {
   loadCinemaMedia('videos')
     .then(videos => setGeneratedVideos(videos))
@@ -288,14 +288,17 @@ useEffect(() => {
       console.error('Could not restore videos:', error)
     })
 }, [])
-  // Automatically save generated videos.
+
+// Automatically save generated videos.
 useEffect(() => {
   if (Object.keys(generatedVideos).length === 0) return
 
   saveCinemaMedia('videos', generatedVideos).catch(error => {
     console.error('Could not save videos:', error)
   })
-  // Restore saved dialogue audio.
+}, [generatedVideos])
+
+// Restore saved dialogue audio.
 useEffect(() => {
   loadCinemaMedia('dialogue')
     .then(audio => setDialogueAudio(audio))
@@ -303,6 +306,15 @@ useEffect(() => {
       console.error('Could not restore dialogue audio:', error)
     })
 }, [])
+
+// Automatically save dialogue audio.
+useEffect(() => {
+  if (Object.keys(dialogueAudio).length === 0) return
+
+  saveCinemaMedia('dialogue', dialogueAudio).catch(error => {
+    console.error('Could not save dialogue audio:', error)
+  })
+}, [dialogueAudio])
   const navigation = [
   { name: 'Dashboard', icon: LayoutDashboard },
   { name: 'My Projects', icon: FolderOpen },
