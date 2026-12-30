@@ -1285,7 +1285,9 @@ setVideoStatus('Your scene video is ready.')
   <div style={{ marginTop: 20 }}>
     <h3>Generated Scene Video</h3>
     <video
-      src={generatedVideoUrl}
+      src={generatedVideos[
+  `scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`
+]}
       controls
       playsInline
       style={{
