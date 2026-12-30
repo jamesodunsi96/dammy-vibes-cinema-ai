@@ -303,16 +303,6 @@ useEffect(() => {
       console.error('Could not restore dialogue audio:', error)
     })
 }, [])
-
-// Automatically save dialogue audio.
-useEffect(() => {
-  if (Object.keys(dialogueAudio).length === 0) return
-
-  saveCinemaMedia('dialogue', dialogueAudio).catch(error => {
-    console.error('Could not save dialogue audio:', error)
-  })
-}, [dialogueAudio])
-}, [generatedVideos])
   const navigation = [
   { name: 'Dashboard', icon: LayoutDashboard },
   { name: 'My Projects', icon: FolderOpen },
