@@ -121,6 +121,38 @@ async function loadCinemaSceneImages() {
     }
   })
 }
+function saveCinemaMedia(storeName, items) {
+  return openCinemaImageDB().then(db => new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, 'readwrite')
+    const store = transaction.objectStore(storeName)
+
+    store.clear()
+
+    Object.entries(items).forEach(([key, value]) => {
+      store.put({ key, value })
+    })
+
+    transaction.oncomplete = () => resolve(true)
+    transaction.onerror = () => reject(transaction.error)
+  }))
+}
+
+function loadCinemaMedia(storeName) {
+  return openCinemaImageDB().then(db => new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, 'readonly')
+    const request = transaction.objectStore(storeName).getAll()
+
+    request.onsuccess = () => {
+      const items = {}
+      request.result.forEach(item => {
+        items[item.key] = item.value
+      })
+      resolve(items)
+    }
+
+    request.onerror = () => reject(request.error)
+  }))
+}
 export default function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [story, setStory] = useState('')
