@@ -8,7 +8,7 @@ import {
 
 function openCinemaImageDB() {
   return new Promise((resolve, reject) => {
- const request = indexedDB.open('dammy-vibes-cinema-images', 2)
+ const request = indexedDB.open('dammy-vibes-cinema-images', 3)
     request.onupgradeneeded = () => {
   const db = request.result
 
