@@ -187,7 +187,6 @@ const [dialogueLoading, setDialogueLoading] = useState({})
 const [dialogueError, setDialogueError] = useState('')
   const [videoGenerating, setVideoGenerating] = useState(false)
 const [videoStatus, setVideoStatus] = useState('')
-const [videoError, setVideoError] = useState('')
     // Restore saved studio work when the app opens.
   useEffect(() => {
     try {
@@ -570,7 +569,6 @@ setVideoStatus('')
   setVideoGenerating(true)
   setVideoError('')
   setVideoStatus('Preparing your scene for video generation...')
-  setGeneratedVideoUrl('')
 
   try {
     const response = await fetch(
@@ -600,8 +598,7 @@ setVideoStatus('')
         'Video generation finished but no video URL was returned.'
       )
     }
-
-    setGeneratedVideoUrl(result.videoUrl)
+ 
 
 const videoKey = `scene-${scene.scene_number || videoSceneIndex}`
 
