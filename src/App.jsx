@@ -1279,7 +1279,9 @@ setVideoStatus('Your scene video is ready.')
   </div>
 )}
 
-{generatedVideoUrl && (
+{generatedVideos[
+  `scene-${scenes[videoSceneIndex]?.scene_number || videoSceneIndex}`
+] && (
   <div style={{ marginTop: 20 }}>
     <h3>Generated Scene Video</h3>
     <video
