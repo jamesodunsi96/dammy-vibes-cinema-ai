@@ -20,7 +20,12 @@ function openCinemaImageDB() {
     db.createObjectStore('scenes', { keyPath: 'key' })
   }
 }
-
+if (!db.objectStoreNames.contains('videos')) {
+  db.createObjectStore('videos', { keyPath: 'key' })
+}
+if (!db.objectStoreNames.contains('dialogue')) {
+  db.createObjectStore('dialogue', { keyPath: 'key' })
+}
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
   })
