@@ -601,7 +601,15 @@ async function generateSceneVideo() {
     }
 
     setGeneratedVideoUrl(result.videoUrl)
-    setVideoStatus('Your scene video is ready.')
+
+const videoKey = `scene-${scene.scene_number || videoSceneIndex}`
+
+setGeneratedVideos(current => ({
+  ...current,
+  [videoKey]: result.videoUrl
+}))
+
+setVideoStatus('Your scene video is ready.')
 
   } catch (error) {
     setVideoError(
