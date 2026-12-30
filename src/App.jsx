@@ -543,17 +543,17 @@ async function generateSceneVideo() {
   const scene = scenes[videoSceneIndex]
 
   if (!scene) {
-    setVideoError('Select a scene first.')
+    setVideoStatus('Select a scene first.')
     return
   }
 
   const imageKey = `scene-${scene.scene_number || videoSceneIndex}`
-  setVideoError('')
-setVideoStatus('')
   const imageDataUrl = sceneImages[imageKey]
 
+  setVideoStatus('')
+
   if (!imageDataUrl) {
-    setVideoError('Generate a scene image first.')
+    setVideoStatus('Generate a scene image first.')
     return
   }
 
@@ -562,12 +562,11 @@ setVideoStatus('')
   ).trim()
 
   if (!prompt) {
-    setVideoError('This scene has no video prompt.')
+    setVideoStatus('This scene has no video prompt.')
     return
   }
 
   setVideoGenerating(true)
-  setVideoError('')
   setVideoStatus('Preparing your scene for video generation...')
 
   try {
@@ -598,7 +597,24 @@ setVideoStatus('')
         'Video generation finished but no video URL was returned.'
       )
     }
- 
+
+    const videoKey = `scene-${scene.scene_number || videoSceneIndex}`
+
+    setGeneratedVideos(current => ({
+      ...current,
+      [videoKey]: result.videoUrl
+    }))
+
+    setVideoStatus('Your scene video is ready.')
+
+  } catch (error) {
+    setVideoStatus(
+      error.message || 'Could not generate your scene video.'
+    )
+  } finally {
+    setVideoGenerating(false)
+  }
+}
 
 const videoKey = `scene-${scene.scene_number || videoSceneIndex}`
 
