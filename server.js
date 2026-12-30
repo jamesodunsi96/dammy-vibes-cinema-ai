@@ -875,7 +875,95 @@ async function generateHuggingFaceVideo(input) {
     videoUrl
   };
 }
+async function generateMuseTalkLipSync(input) {
+  const token = process.env.HF_TOKEN;
 
+  if (!token) {
+    const error = new Error("HF_TOKEN is missing from Render.");
+    error.status = 503;
+    throw error;
+  }
+
+  const audioDataUrl = String(input.audioDataUrl || "");
+  const videoDataUrl = String(input.videoDataUrl || "");
+
+  const audioMatch = audioDataUrl.match(
+    /^data:audio\/(mpeg|mp3|wav|x-wav);base64,([A-Za-z0-9+/=]+)$/
+  );
+
+  const videoMatch = videoDataUrl.match(
+    /^data:video\/(mp4|webm);base64,([A-Za-z0-9+/=]+)$/
+  );
+
+  if (!audioMatch || !videoMatch) {
+    const error = new Error(
+      "A valid audio file and video file are required."
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  const audioBuffer = Buffer.from(audioMatch[2], "base64");
+  const videoBuffer = Buffer.from(videoMatch[2], "base64");
+
+  if (
+    !audioBuffer.length ||
+    !videoBuffer.length ||
+    audioBuffer.length > 15 * 1024 * 1024 ||
+    videoBuffer.length > 30 * 1024 * 1024
+  ) {
+    const error = new Error(
+      "Audio or video file is empty or too large."
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  const baseUrl =
+    "https://henrybit-musetalk-1-5.hf.space";
+
+  const headers = {
+    "X-HF-Authorization": `Bearer ${token}`
+  };
+
+  const form = new FormData();
+
+  form.append(
+    "files",
+    new Blob([audioBuffer], { type: "audio/mpeg" }),
+    "dialogue.mp3"
+  );
+
+  form.append(
+    "files",
+    new Blob([videoBuffer], { type: "video/mp4" }),
+    "scene.mp4"
+  );
+
+  const uploadResponse = await fetch(
+    `${baseUrl}/gradio_api/upload`,
+    {
+      method: "POST",
+      headers,
+      body: form,
+      signal: AbortSignal.timeout(60000)
+    }
+  );
+
+  const uploadResult = await uploadResponse.json().catch(() => null);
+
+  if (
+    !uploadResponse.ok ||
+    !Array.isArray(uploadResult) ||
+    uploadResult.length < 2
+  ) {
+    throw new Error("MuseTalk could not upload the files.");
+  }
+
+  throw new Error(
+    "MuseTalk files uploaded, but its live API input format must be verified before generation."
+  );
+}
 async function handleAPI(req, res, url) {
   if (
     req.method === "GET" &&
